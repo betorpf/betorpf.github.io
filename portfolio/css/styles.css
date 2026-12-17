@@ -39,6 +39,23 @@ h1 { margin: 0; font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.02; letter
 .group-title { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); font-size: 1.05rem; letter-spacing: -.02em; }
 .group-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
+/* experiência: linha do tempo em uma coluna; o marcador cheio é o cargo atual */
+.xp-list { margin: 0; padding: 0; list-style: none; }
+.xp-item { position: relative; padding: 0 0 var(--space-5) var(--space-5); }
+.xp-item:last-child { padding-bottom: 0; }
+.xp-item::before { content: ""; position: absolute; top: 10px; bottom: -10px; left: 6px; width: 2px; background: var(--border); }
+.xp-item:last-child::before { display: none; }
+.xp-item::after { content: ""; position: absolute; top: 3px; left: 0; width: 14px; height: 14px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--bg); }
+.xp-item--current::after { border-color: var(--section-accent); background: var(--section-accent); box-shadow: 0 0 0 4px var(--section-accent-soft); }
+.xp-period { margin: 0 0 2px; color: var(--text-soft); font-size: .82rem; font-weight: 600; }
+.xp-item--current .xp-period { color: var(--section-accent); }
+.xp-company { margin: 0; font-size: 1.02rem; line-height: 1.2; letter-spacing: -.02em; }
+.xp-role { margin: 2px 0 0; font-size: .9rem; font-weight: 600; }
+.xp-desc { margin: var(--space-1) 0 0; font-size: .9rem; text-wrap: pretty; }
+.xp-item--early .xp-period { font-size: .76rem; }
+.xp-item--early .xp-company { font-size: .9rem; }
+.xp-item--early .xp-desc { color: var(--text-soft); font-size: .82rem; }
+
 /* tecnologias: um cartão por categoria, chips com ícone */
 .stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .stack-card { min-width: 0; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
