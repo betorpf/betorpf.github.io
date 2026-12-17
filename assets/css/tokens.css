@@ -56,9 +56,9 @@
 }
 
 .section-home { --section-accent: var(--brand); --section-accent-soft: var(--brand-green-soft); }
-.section-portfolio { --section-accent: #416C87; --section-accent-soft: #DFEAF0; }
+.section-portfolio { --section-accent: var(--brand); --section-accent-soft: var(--brand-green-soft); }
 .section-readings { --section-accent: #8A5A44; --section-accent-soft: #EFE2DA; }
 .section-boardgames { --section-accent: #B56D32; --section-accent-soft: #F3E4D4; }
-[data-theme="dark"] .section-portfolio, .section-portfolio[data-theme="dark"] { --section-accent: #78A9C4; --section-accent-soft: #21333D; }
+[data-theme="dark"] .section-portfolio, .section-portfolio[data-theme="dark"] { --section-accent: var(--brand); --section-accent-soft: #243A2D; }
 [data-theme="dark"] .section-readings, .section-readings[data-theme="dark"] { --section-accent: #C88A6C; --section-accent-soft: #382820; }
 [data-theme="dark"] .section-boardgames, .section-boardgames[data-theme="dark"] { --section-accent: #D99A61; --section-accent-soft: #3B2B1F; }
