@@ -49,114 +49,138 @@
     </div>
   </header>
 
-  <main>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow">Roberto Passareti Filho</p>
-      <h1 id="hero-title"><span class="i">Código,</span><br>histórias e<br>boas partidas<span class="brand-dot">.</span></h1>
+  <main class="home-grid">
+
+    <section class="intro" aria-labelledby="hero-title">
+      <div class="intro-copy">
+        <p class="eyebrow">Roberto Passareti Filho</p>
+        <h1 id="hero-title"><span class="i">Código,</span> histórias e boas partidas<span class="brand-dot">.</span></h1>
+      </div>
+      <img class="intro-art" src="assets/ilustracao-verde.webp" width="1176" height="1338" fetchpriority="high" alt="Ilustração de quadrinhos, livros de código e jogos, chaves de programação e um dado de vinte lados, em verde e laranja.">
       <p class="bio">Dev .NET desde 2011, pai, leitor de quadrinhos e board gamer.</p>
-      <div class="hero-actions">
-        <a class="primary-link" href="#projetos">Explorar projetos</a>
-        <a class="secondary-link" href="/portfolio/">Sobre mim</a>
+      <div class="intro-actions">
+        <a class="primary-link" href="/portfolio/">Sobre mim</a>
+        <p class="location">@betorpf · São Paulo / Brasil</p>
       </div>
-      <p class="location">@betorpf · São Paulo / Brasil</p>
+    </section>
+
+    <div class="projects" id="projetos">
+
+      <section class="group" aria-labelledby="g-web">
+        <h2 class="group-title" id="g-web">Apps web</h2>
+        <ul class="cards cards--apps">
+          <li>
+            <a class="card card--app" href="https://www.narrador.app.br">
+              <img class="thumb" src="assets/thumbs/narrador.webp" width="480" height="300" alt="">
+              <div class="card-body">
+                <p class="kicker">Projeto autoral</p>
+                <h3>Narrador App <span class="arrow" aria-hidden="true">↗</span></h3>
+                <p>Conduz a narração de Lobisomem por Uma Noite e The Resistance, sem tirar ninguém do jogo.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="card card--app" href="/pomodoro/">
+              <img class="thumb" src="assets/thumbs/pomodoro.webp" width="480" height="300" alt="">
+              <div class="card-body">
+                <p class="kicker">Ferramenta</p>
+                <h3>Pomodoro RPF <span class="arrow" aria-hidden="true">↗</span></h3>
+                <p>Timer de foco com temas, alarmes e som de fundo. Sem anúncios e sem cadastro.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="card card--app" href="/cardleitura/">
+              <img class="thumb" src="assets/thumbs/cardleitura.webp" width="480" height="300" alt="">
+              <div class="card-body">
+                <p class="kicker">Para leitores</p>
+                <h3>Card de Leitura <span class="arrow" aria-hidden="true">↗</span></h3>
+                <p>Crie um card com capa e progresso para compartilhar sua leitura.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="card card--app" href="/academia/">
+              <img class="thumb" src="assets/thumbs/academia.webp" width="480" height="300" alt="">
+              <div class="card-body">
+                <p class="kicker">Ferramenta</p>
+                <h3>Academia <span class="arrow" aria-hidden="true">↗</span></h3>
+                <p>Registre seus treinos com um toque e acompanhe suas metas semanais.</p>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="group" aria-labelledby="g-mobile">
+        <h2 class="group-title" id="g-mobile">Apps mobile</h2>
+        <ul class="cards cards--apps">
+          <li>
+            <a class="card card--app" href="https://cardleitura.betorpf.com.br/">
+              <img class="thumb" src="assets/thumbs/cardandroid.webp" width="480" height="300" alt="">
+              <div class="card-body">
+                <p class="kicker">Android · Em breve</p>
+                <h3>CardLeitura <span class="arrow" aria-hidden="true">↗</span></h3>
+                <p>Registre suas leituras e transforme cada avanço em um card para Instagram e WhatsApp.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <div class="card card--soon">
+              <div class="card-body">
+                <p class="kicker">Android</p>
+                <h3>Varal <span class="tag">Em breve</span></h3>
+                <p>Transforma um tablet Android antigo em porta-retrato digital, sem precisar de internet.</p>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="group" aria-labelledby="g-sites">
+        <h2 class="group-title" id="g-sites">Sites e coleções</h2>
+        <ul class="cards cards--sites">
+          <li>
+            <a class="card card--site card--blog" href="https://viagememquadros.blogspot.com/">
+              <p class="kicker">Blog</p>
+              <h3>Viagem em Quadros <span class="arrow" aria-hidden="true">↗</span></h3>
+              <p>Resenhas de quadrinhos, achados de sebo e as viagens que as leituras rendem.</p>
+            </a>
+          </li>
+          <li>
+            <a class="card card--site card--reads" href="/leituras/">
+              <p class="kicker">Coleção</p>
+              <h3>Leituras <span class="arrow" aria-hidden="true">↗</span></h3>
+              <p>Minha biblioteca de HQs e graphic novels.</p>
+            </a>
+          </li>
+        </ul>
+      </section>
     </div>
-    <img class="hero-art" src="assets/ilustracao-verde.webp" width="1176" height="1338" fetchpriority="high" alt="Ilustração de quadrinhos, livros de código e jogos, chaves de programação e um dado de vinte lados, em verde e laranja.">
-  </section>
 
-  <div class="highlights" id="projetos">
-    <a class="featured featured--blog featured--wide" href="https://viagememquadros.blogspot.com/">
-      <span class="kicker">Blog</span>
-      <h2>Viagem em Quadros</h2>
-      <p>Onde eu escrevo sobre quadrinhos, as leituras que ficam e as viagens que elas rendem. Resenhas, achados de sebo e caminhos que só aparecem depois de virar a página.</p>
-      <span class="go">Ler o blog →</span>
-    </a>
-    <section class="app-col" aria-labelledby="apps-web">
-      <h2 class="app-col-title" id="apps-web">Apps web</h2>
-      <a class="featured featured--app" href="https://www.narrador.app.br">
-        <span class="kicker">Projeto autoral</span>
-        <h3>Narrador App</h3>
-        <p>Narrador digital para Lobisomem por Uma Noite e The Resistance. Abre no navegador e conduz a partida sozinho, sem tirar ninguém do jogo pra narrar.</p>
-        <span class="go">Abrir o narrador →</span>
-      </a>
-      <a class="featured featured--app" href="/pomodoro/">
-        <span class="kicker">Ferramenta</span>
-        <h3>Pomodoro RPF</h3>
-        <p>Timer Pomodoro simples, sem anúncios e sem cadastro. Tempos configuráveis, temas, alarmes, som de fundo e três idiomas, direto no navegador.</p>
-        <span class="go">Abrir o timer →</span>
-      </a>
-      <a class="featured featured--blog" href="/cardleitura/">
-        <span class="kicker">Ferramenta para leitores</span>
-        <h3>Card de Leitura</h3>
-        <p>Crie um card para compartilhar o andamento de um livro ou HQ, com capa, progresso, paletas e QR Codes do Viagem em Quadros.</p>
-        <span class="go">Criar um card →</span>
-      </a>
-    </section>
-    <section class="app-col" aria-labelledby="apps-mobile">
-      <h2 class="app-col-title" id="apps-mobile">Apps mobile</h2>
-      <a class="featured featured--app" href="https://cardleitura.betorpf.com.br/">
-        <span class="kicker">Android · Em breve</span>
-        <h3>CardLeitura</h3>
-        <p>Registra o progresso dos seus livros e HQs e transforma cada avanço em um card para o Instagram e o WhatsApp. Grátis, sem anúncios e sem login.</p>
-        <span class="go">Conhecer o app →</span>
-      </a>
-      <div class="featured featured--app featured--soon">
-        <span class="kicker">Android</span>
-        <h3>Varal</h3>
-        <p>Transforma um tablet Android antigo em porta-retrato digital: fotos de uma pasta em tela cheia, com relógio e transições, sem precisar de internet.</p>
-        <span class="go">Em breve</span>
+    <section class="links" aria-labelledby="g-links">
+      <h2 class="sr-only" id="g-links">Perfis e links</h2>
+      <div class="links-col">
+        <h3 class="links-title">Profissional</h3>
+        <ul class="links-list">
+          <li><a href="https://www.linkedin.com/in/roberto-passareti-filho-6681a279/"><span class="name">LinkedIn</span><span class="desc">Trajetória profissional e contato para trabalho.</span></a></li>
+          <li><a href="/portfolio/"><span class="name">Portfólio</span><span class="desc">Projetos e o que ando construindo.</span></a></li>
+          <li><a href="https://github.com/betorpf"><span class="name">GitHub</span><span class="desc">Código, repositórios pessoais e contribuições.</span></a></li>
+          <li><a href="https://www.credly.com/users/roberto-passareti-filho/badges"><span class="name">Credly</span><span class="desc">Certificações verificadas, incluindo as de Azure.</span></a></li>
+          <li><a href="https://medium.com/@betorpf"><span class="name">Medium</span><span class="desc">Artigos sobre .NET e arquitetura.</span></a></li>
+        </ul>
+      </div>
+      <div class="links-col links-col--play">
+        <h3 class="links-title">Jogos</h3>
+        <ul class="links-list">
+          <li><a href="https://boardgamearena.com/player?id=83894915"><span class="name">Board Game Arena</span><span class="desc">Meu perfil e histórico de partidas online.</span></a></li>
+          <li><a href="https://www.comparajogos.com.br/f/u/betorpf/summary"><span class="name">Compara Jogos</span><span class="desc">Minha coleção e estante de board games.</span></a></li>
+          <li><a href="https://account.xbox.com/Profile?Gamertag=BetoRPF"><span class="name">Xbox</span><span class="desc">Gamertag BetoRPF. Manda convite.</span></a></li>
+          <!-- TODO: confirme a URL do seu perfil Steam e troque abaixo -->
+          <li><a href="https://steamcommunity.com/id/betorpf"><span class="name">Steam</span><span class="desc">Biblioteca e o que ando jogando no PC.</span></a></li>
+        </ul>
       </div>
     </section>
-  </div>
-
-  <div class="split">
-
-    <section class="col col--work">
-      <h3>Profissional</h3>
-      <a class="item" href="https://www.linkedin.com/in/roberto-passareti-filho-6681a279/">
-        <span class="name">LinkedIn</span>
-        <span class="desc">Trajetória profissional e contato para trabalho.</span>
-      </a>
-      <a class="item" href="/portfolio/">
-        <span class="name">Portfólio</span>
-        <span class="desc">Projetos, experimentos e o que ando construindo.</span>
-      </a>
-      <a class="item" href="https://github.com/betorpf">
-        <span class="name">GitHub</span>
-        <span class="desc">Código, repositórios pessoais e contribuições.</span>
-      </a>
-      <a class="item" href="https://www.credly.com/users/roberto-passareti-filho/badges">
-        <span class="name">Credly</span>
-        <span class="desc">Certificações verificadas, incluindo as de Azure.</span>
-      </a>
-      <a class="item" href="https://medium.com/@betorpf">
-        <span class="name">Medium</span>
-        <span class="desc">Artigos sobre .NET, arquitetura e bastidores da profissão.</span>
-      </a>
-    </section>
-
-    <section class="col col--play">
-      <h3>Jogos</h3>
-      <a class="item" href="https://boardgamearena.com/player?id=83894915">
-        <span class="name">Board Game Arena</span>
-        <span class="desc">Meu perfil e histórico de partidas online.</span>
-      </a>
-      <a class="item" href="https://www.comparajogos.com.br/f/u/betorpf/summary">
-        <span class="name">Compara Jogos</span>
-        <span class="desc">Minha coleção e estante de board games.</span>
-      </a>
-      <a class="item" href="https://account.xbox.com/Profile?Gamertag=BetoRPF">
-        <span class="name">Xbox</span>
-        <span class="desc">Gamertag BetoRPF. Manda convite.</span>
-      </a>
-      <!-- TODO: confirme a URL do seu perfil Steam e troque abaixo -->
-      <a class="item" href="https://steamcommunity.com/id/betorpf">
-        <span class="name">Steam</span>
-        <span class="desc">Biblioteca e o que ando jogando no PC.</span>
-      </a>
-    </section>
-
-  </div>
 
   </main>
 
