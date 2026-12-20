@@ -7,7 +7,7 @@
 <meta name="description" content="Timer Pomodoro simples e sem anúncios: tempos configuráveis, temas, alarmes, som de fundo e três idiomas.">
 <meta name="theme-color" content="#c23a2b">
 <!-- O script inline é liberado por hash na CSP. Ao alterar o <script>, recalcule com: python scripts/csp-hash.py pomodoro/index.html -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'sha256-l40t/mqHv/Pngu2oV+UYfZxUBKZL8Ag2x256hiothRs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'sha256-IhDbtPqKIv5gNGd6GWKHdtCiJr+KflXFkpWpAIfHetc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://betorpf.com.br/pomodoro/">
@@ -176,6 +176,8 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none
 .foot p{margin:0}
 .home-link{color:var(--muted);font-weight:500;text-decoration:none;border-bottom:1px solid var(--line)}
 .home-link:hover{color:var(--accent);border-color:var(--accent)}
+.contact a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-underline-offset:3px}
+.contact a:hover{color:var(--accent)}
 kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface)}
 
 /* Gaveta de configurações */
@@ -304,6 +306,7 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
 
   <footer class="foot">
     <p id="foot"></p>
+    <p class="contact"><span data-i18n="contact"></span>&nbsp;<a href="mailto:tomatino@betorpf.com.br">tomatino@betorpf.com.br</a></p>
     <p><a class="home-link" href="/">← betorpf.com.br</a></p>
   </footer>
 </div>
@@ -381,7 +384,7 @@ const I18N = {
     sec_ambient:"Som de fundo", only_focus:"Tocar só durante os pomodoros",
     s_off:"Desligado", s_rain:"Chuva", s_waves:"Ondas do mar", s_brown:"Ruído marrom (grave)", s_white:"Ruído branco", s_pad:"Pad ambiente (acordes calmos)",
     amb_hint_focus:"Toca enquanto o pomodoro está rodando e para nas pausas.", amb_hint_all:"Toca sempre que o timer está rodando.", amb_hint_off:"Escolha um som para tocar enquanto você foca.",
-    roadmap:"Próximas implementações", road_tasks:"Lista de tarefas", road_tasks_d:"Anotar o que fazer em cada pomodoro, estimar quantos pomodoros e marcar como feito.", soon:"Em breve",
+    roadmap:"Próximas implementações", road_tasks:"Lista de tarefas", road_tasks_d:"Anotar o que fazer em cada pomodoro, estimar quantos pomodoros e marcar como feito.", soon:"Em breve", contact:"Contato:",
     foot:"Atalhos: {k1} inicia ou pausa · {k2} reinicia · {k3} pula",
     toast_pomo:"Pomodoro concluído! Hora da pausa.", toast_break:"Pausa encerrada. Bora focar.",
     th_classic:"Clássico", th_forest:"Floresta", th_ocean:"Oceano", th_dusk:"Crepúsculo", th_graphite:"Grafite",
@@ -403,7 +406,7 @@ const I18N = {
     sec_ambient:"Background sound", only_focus:"Play only during pomodoros",
     s_off:"Off", s_rain:"Rain", s_waves:"Ocean waves", s_brown:"Brown noise (deep)", s_white:"White noise", s_pad:"Ambient pad (calm chords)",
     amb_hint_focus:"Plays while a pomodoro is running and stops during breaks.", amb_hint_all:"Plays whenever the timer is running.", amb_hint_off:"Pick a sound to play while you focus.",
-    roadmap:"Coming next", road_tasks:"Task list", road_tasks_d:"Write down what to do in each pomodoro, estimate how many it takes and tick it off.", soon:"Soon",
+    roadmap:"Coming next", road_tasks:"Task list", road_tasks_d:"Write down what to do in each pomodoro, estimate how many it takes and tick it off.", soon:"Soon", contact:"Contact:",
     foot:"Shortcuts: {k1} start or pause · {k2} reset · {k3} skip",
     toast_pomo:"Pomodoro done! Break time.", toast_break:"Break over. Back to focus.",
     th_classic:"Classic", th_forest:"Forest", th_ocean:"Ocean", th_dusk:"Dusk", th_graphite:"Graphite",
@@ -425,7 +428,7 @@ const I18N = {
     sec_ambient:"Sonido de fondo", only_focus:"Sonar solo durante los pomodoros",
     s_off:"Apagado", s_rain:"Lluvia", s_waves:"Olas del mar", s_brown:"Ruido marrón (grave)", s_white:"Ruido blanco", s_pad:"Pad ambiental (acordes tranquilos)",
     amb_hint_focus:"Suena mientras corre el pomodoro y se detiene en las pausas.", amb_hint_all:"Suena siempre que el temporizador está corriendo.", amb_hint_off:"Elige un sonido para acompañar tu concentración.",
-    roadmap:"Próximas funciones", road_tasks:"Lista de tareas", road_tasks_d:"Anotar qué hacer en cada pomodoro, estimar cuántos lleva y marcarlo como hecho.", soon:"Pronto",
+    roadmap:"Próximas funciones", road_tasks:"Lista de tareas", road_tasks_d:"Anotar qué hacer en cada pomodoro, estimar cuántos lleva y marcarlo como hecho.", soon:"Pronto", contact:"Contacto:",
     foot:"Atajos: {k1} inicia o pausa · {k2} reinicia · {k3} salta",
     toast_pomo:"¡Pomodoro terminado! Hora de la pausa.", toast_break:"Pausa terminada. A concentrarse.",
     th_classic:"Clásico", th_forest:"Bosque", th_ocean:"Océano", th_dusk:"Crepúsculo", th_graphite:"Grafito",
