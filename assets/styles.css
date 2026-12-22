@@ -117,6 +117,11 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); box-shad
 .field textarea { min-height: 140px; resize: vertical; }
 .submit { min-height: 44px; border: 1px solid var(--brand); border-radius: var(--radius-md); color: var(--on-brand); background: var(--brand); font-weight: 800; }
 .botcheck { display: none; }
+.captcha { min-width: 0; }
+#contact-captcha-challenge { max-width: 100%; overflow-x: auto; }
+#contact-captcha-challenge:not(.is-open) { height: 0; overflow: hidden; visibility: hidden; }
+.captcha-status { margin: 0; color: var(--text); font-size: .9rem; font-weight: 700; }
+.captcha-status:empty { display: none; }
 
 /* ---------- celular largo / tablet ---------- */
 @media (min-width: 560px) {
