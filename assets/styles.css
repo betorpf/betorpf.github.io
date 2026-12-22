@@ -54,6 +54,8 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); box-shad
 .card .kicker { margin: 0 0 var(--space-1); }
 .card-body { min-width: 0; padding: var(--space-3) var(--space-4); }
 .arrow { color: var(--brand); font-family: var(--font-sans); font-size: .9em; }
+/* ícone de cada app; o contorno separa os de fundo escuro ou claro do cartão */
+.app-icon { display: block; width: 40px; height: 40px; margin-bottom: var(--space-2); border-radius: 10px; box-shadow: 0 0 0 1px var(--border-strong); }
 
 /* apps: prévia real ao lado do texto */
 .card--app { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: var(--space-3); align-content: start; padding: var(--space-3); }

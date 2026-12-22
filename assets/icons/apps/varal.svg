@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#14161A"/>
+  <path d="M4 20 Q32 30 60 20" fill="none" stroke="#F2B04B" stroke-width="2"/>
+  <g transform="rotate(-6 16 23)">
+    <rect x="9" y="23" width="14" height="17" rx="1" fill="#F5F3EE"/>
+    <rect x="11" y="25" width="10" height="10" fill="#F2B04B"/>
+    <path d="M11 35 Q16 28 21 35 Z" fill="#B5782A"/>
+    <rect x="14.5" y="20" width="3" height="6" rx="1" fill="#E8D9BD"/>
+  </g>
+  <g>
+    <rect x="25" y="25" width="14" height="17" rx="1" fill="#F5F3EE"/>
+    <rect x="27" y="27" width="10" height="10" fill="#F2B04B"/>
+    <path d="M27 37 Q32 30 37 37 Z" fill="#B5782A"/>
+    <rect x="30.5" y="22" width="3" height="6" rx="1" fill="#E8D9BD"/>
+  </g>
+  <g transform="rotate(6 48 23)">
+    <rect x="41" y="23" width="14" height="17" rx="1" fill="#F5F3EE"/>
+    <rect x="43" y="25" width="10" height="10" fill="#F2B04B"/>
+    <path d="M43 35 Q48 28 53 35 Z" fill="#B5782A"/>
+    <rect x="46.5" y="20" width="3" height="6" rx="1" fill="#E8D9BD"/>
+  </g>
+</svg>
