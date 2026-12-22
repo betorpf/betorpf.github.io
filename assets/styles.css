@@ -77,6 +77,10 @@ a.card:hover { transform: translateY(-2px); border-color: var(--brand); box-shad
 .card--soon .card-body { padding: var(--space-3); }
 .card--soon { border-style: dashed; border-color: var(--border-strong); box-shadow: none; background: transparent; }
 .card--soon .kicker { color: var(--text-soft); }
+/* com ícone: ele fica numa coluna à esquerda do nome e da descrição */
+.card--soon .card-body:has(.app-icon) { flex: 1; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-3); align-content: start; }
+.card--soon .card-body:has(.app-icon) > * { grid-column: 2; }
+.card--soon .card-body > .app-icon { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
 
 /* ---------- links ---------- */
 .links { display: grid; gap: var(--space-4) var(--space-5); }
