@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tomatino</title>
+<meta name="description" content="Tomatino, o timer Pomodoro simples e sem anúncios: tempos configuráveis, temas, alarmes, som de fundo e três idiomas.">
+<meta name="theme-color" content="#F7EEEE">
+<!-- O script inline é liberado por hash na CSP. Ao alterar o <script>, recalcule com: python scripts/csp-hash.py tomatino/index.html -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'sha256-hbU4q4JzYrmn88h/625tL8dy+DOz5EzT0NEG82BlVxk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://betorpf.com.br/tomatino/">
+<meta property="og:title" content="Tomatino">
+<meta property="og:description" content="Tomatino, o timer Pomodoro simples e sem anúncios: tempos configuráveis, temas, alarmes, som de fundo e três idiomas.">
+<meta property="og:image" content="https://betorpf.com.br/tomatino/og.png">
+<link rel="canonical" href="https://betorpf.com.br/tomatino/">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" type="image/png" sizes="32x32" href="/tomatino/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="/tomatino/icon.svg">
+<link rel="apple-touch-icon" href="/tomatino/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: uma coluna de foco com o anel do timer no centro; ajustes numa gaveta lateral; a cor da página inteira segue o modo atual */
+:root{
+  --h:4; --s:74%;
+  --radius:14px; --duo:.35;
+  --font-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --font-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bg:hsl(var(--h) calc(var(--s) * .5) 95%);
+  --surface:hsl(var(--h) calc(var(--s) * .35) 99%);
+  --fg:hsl(var(--h) 28% 14%);
+  --muted:hsl(var(--h) 12% 36%);
+  --line:hsl(var(--h) calc(var(--s) * .3) 84%);
+  --accent:hsl(var(--h) var(--s) 40%);
+  --accent-ink:hsl(var(--h) 40% 98%);
+  --track:hsl(var(--h) calc(var(--s) * .45) 87%);
+  --shadow:hsl(var(--h) 40% 25% / .12);
+  --backdrop:hsl(var(--h) 30% 10% / .4);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:hsl(var(--h) 20% 9%);
+    --surface:hsl(var(--h) 16% 13%);
+    --fg:hsl(var(--h) 25% 93%);
+    --muted:hsl(var(--h) 10% 66%);
+    --line:hsl(var(--h) 14% 24%);
+    --accent:hsl(var(--h) var(--s) 64%);
+    --accent-ink:hsl(var(--h) 40% 9%);
+    --track:hsl(var(--h) 16% 20%);
+    --shadow:hsl(0 0% 0% / .35);
+    --backdrop:hsl(0 0% 0% / .55);
+    color-scheme:dark;
+    --duo:.5;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:hsl(var(--h) 20% 9%);
+  --surface:hsl(var(--h) 16% 13%);
+  --fg:hsl(var(--h) 25% 93%);
+  --muted:hsl(var(--h) 10% 66%);
+  --line:hsl(var(--h) 14% 24%);
+  --accent:hsl(var(--h) var(--s) 64%);
+  --accent-ink:hsl(var(--h) 40% 9%);
+  --track:hsl(var(--h) 16% 20%);
+  --shadow:hsl(0 0% 0% / .35);
+  --backdrop:hsl(0 0% 0% / .55);
+  color-scheme:dark;
+  --duo:.5;
+}
+html,body{height:100%}
+body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{
+  background:var(--bg); color:var(--fg);
+  font-family:var(--font-body); font-size:15px; line-height:1.5;
+  transition:background-color .6s ease, color .6s ease;
+}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{
+  max-width:560px; margin:0 auto; min-height:100%;
+  display:flex; flex-direction:column; gap:22px;
+  padding-block:14px 28px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Ícones do app: dois tons, cor do modo atual */
+.ic{width:24px;height:24px;flex:none;color:var(--accent);transition:color .6s}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Cabeçalho */
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand .ic{width:28px;height:28px}
+.brand b{font-family:var(--font-display);font-weight:800;font-size:1.6rem;text-transform:uppercase;white-space:nowrap}
+.top-right{display:flex;align-items:center;gap:6px}
+.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600;white-space:nowrap}
+.icon-btn{width:48px;height:48px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn:hover{background:var(--track)}
+
+/* Abas de modo */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+.modes button{
+  border:0;background:transparent;border-radius:11px;min-height:44px;padding:8px 6px;cursor:pointer;
+  font-weight:600;font-size:.94rem;color:var(--muted);line-height:1.2;
+}
+.modes button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+/* Anel do timer, com o mascote no centro */
+.dial{width:min(84vw,380px);aspect-ratio:1;max-width:100%;margin:0 auto;position:relative;container-type:inline-size}
+.dial>svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.dial .track{fill:none;stroke:var(--track);stroke-width:2.6}
+.dial .prog{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;transition:stroke-dashoffset .3s linear, stroke .6s}
+.dial .ticks line{stroke:var(--line);stroke-width:.6;stroke-linecap:round}
+.dial-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1cqi}
+.dial-label{font-size:4.4cqi;font-weight:600;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.time{font-family:var(--font-display);font-weight:800;font-size:31cqi;line-height:.95;font-variant-numeric:tabular-nums}
+.dial-sub{font-size:4cqi;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.5em}
+.mascot{width:30cqi;height:30cqi}
+.mascot svg{width:100%;height:100%;display:block;overflow:visible}
+.has-mascot .time{font-size:27cqi}
+
+/* Animações do mascote: só transformação e opacidade */
+.m-breathe{animation:breathe 4s ease-in-out infinite;transform-origin:54px 84px}
+.m-breathe-slow{animation:breathe-slow 4s ease-in-out infinite;transform-origin:54px 84px}
+.m-blink{animation:blink 4s linear infinite;transform-origin:54px 60px}
+.m-sway{animation:sway 2s ease-in-out infinite;transform-origin:54px 84px}
+.m-zz{animation:zz 2s ease-in-out infinite}
+.m-bounce{animation:bounce 1.5s ease-in-out both}
+.m-pop{animation:pop 1.5s ease-out both;transform-box:fill-box;transform-origin:center}
+.m-zz.m-d2{animation-delay:-1s}
+.m-pop.m-d2{animation-delay:.12s}
+.m-pop.m-d3{animation-delay:.24s}
+.still *{animation:none!important}
+@keyframes breathe{50%{transform:scale(1.04)}}
+@keyframes breathe-slow{50%{transform:scale(1.05)}}
+@keyframes blink{0%,86%,94%,100%{transform:scaleY(1)}90%{transform:scaleY(.1)}}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(4deg)}75%{transform:rotate(-4deg)}}
+@keyframes zz{0%{opacity:0;transform:translateY(3px)}50%{opacity:1}100%{opacity:0;transform:translateY(-3px)}}
+@keyframes bounce{0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-8px)}75%{transform:translateY(-4px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.1)}35%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+
+/* Controles */
+.controls{display:flex;align-items:center;justify-content:center;gap:16px}
+.primary{
+  min-width:168px;min-height:56px;padding:8px 28px;border-radius:999px;border:0;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);
+  font-family:var(--font-display);font-weight:800;font-size:1.6rem;letter-spacing:.06em;text-transform:uppercase;
+  transition:transform .1s, background-color .6s;
+}
+.primary:active{transform:translateY(2px)}
+.side{width:52px;height:52px;border:1px solid var(--line);background:var(--surface)}
+.side:hover{border-color:var(--accent);background:var(--surface)}
+.ghost{
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 18px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--muted);background:transparent;font-weight:600;font-size:.92rem;
+}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Ciclo */
+.cycle{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:.93rem;text-align:center}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+.dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--accent);transition:background-color .3s}
+.dots span.on{background:var(--accent)}
+
+/* Cartões */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2,.card h3{margin:0;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:10px}
+.card h2 .ic,.card h3 .ic{width:20px;height:20px}
+.hint{font-size:.85rem;color:var(--muted);margin:0}
+
+/* Seleção em pílula */
+.select{position:relative;display:flex;min-width:0}
+.select select{appearance:none;width:100%;min-width:0;min-height:48px;padding:10px 46px 10px 20px;border-radius:999px;border:1px solid var(--muted);background:var(--surface);font-weight:600;cursor:pointer}
+.select .ic{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;width:22px;height:22px}
+
+/* Volume */
+.vol{display:flex;align-items:center;gap:12px;min-width:0}
+input[type=range]{appearance:none;flex:1;min-width:0;height:28px;margin:0;background:transparent;cursor:pointer;--fill:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--accent) var(--fill),var(--track) var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--accent);box-shadow:0 1px 4px var(--shadow)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--accent)}
+
+.chip{flex:none;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:999px;border:1px solid var(--accent);color:var(--accent)}
+.road ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.road li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.road li div{min-width:0}
+.road strong{display:block;font-weight:600}
+.road p{margin:0;font-size:.88rem;color:var(--muted)}
+
+.foot{text-align:center;font-size:.82rem;color:var(--muted);margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.foot p{margin:0}
+.home-link{color:var(--muted);font-weight:500;text-decoration:none;border-bottom:1px solid var(--line)}
+.home-link:hover{color:var(--accent);border-color:var(--accent)}
+.contact a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-underline-offset:3px}
+.contact a:hover{color:var(--accent)}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface)}
+
+/* Configurações: mesma organização em cartões da tela do app */
+.backdrop{position:fixed;inset:0;background:var(--backdrop);z-index:20}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:21;width:min(440px,100%);
+  background:var(--bg);overflow-y:auto;
+  padding-top:calc(12px + env(safe-area-inset-top, 0px));
+  padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-left:16px;
+  display:flex;flex-direction:column;gap:16px;box-shadow:-10px 0 40px var(--shadow);
+}
+.drawer-head{display:flex;align-items:center;gap:8px}
+.drawer-head .icon-btn .ic{color:var(--fg)}
+.drawer-head h2{margin:0;font-family:var(--font-display);font-weight:800;font-size:1.75rem}
+.drawer .card{flex:none}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stepper>span:first-child{flex:1 1 120px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:1.4rem;line-height:1}
+.step button:hover{background:var(--track)}
+.step input{width:68px;min-height:44px;text-align:center;border:1px solid var(--muted);border-radius:var(--radius);background:var(--surface);font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* Chave liga/desliga */
+.check{display:flex;gap:16px;align-items:center;justify-content:space-between;cursor:pointer;min-height:40px}
+.check input{appearance:none;flex:none;order:2;margin:0;width:52px;height:32px;border-radius:999px;border:2px solid var(--muted);background:var(--track);position:relative;cursor:pointer;transition:background-color .2s,border-color .2s}
+.check input::before{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.check input:checked{background:var(--accent);border-color:var(--accent)}
+.check input:checked::before{background:var(--accent-ink);transform:translateX(20px) scale(1.5)}
+
+.inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inline .select select{padding-left:16px}
+.field{display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{min-height:44px;border:1px solid var(--line);background:var(--bg);padding:8px 18px;border-radius:12px;cursor:pointer;font-weight:600;font-size:.92rem}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.theme{
+  display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:8px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:.93rem;font-weight:600;text-align:left;
+}
+.theme[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sw{display:flex;gap:4px}
+.sw i{width:18px;height:18px;border-radius:50%;display:block}
+.row2{display:flex;gap:10px;align-items:center}
+.row2 .select{flex:1}
+
+/* Aviso */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);z-index:30;
+  bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  background:var(--fg);color:var(--bg);padding:14px 18px;border-radius:var(--radius);font-weight:500;font-size:.92rem;
+  box-shadow:0 8px 24px var(--shadow);width:max-content;max-width:calc(100% - 32px);text-align:center;
+}
+
+@media (max-width:420px){
+  .brand b{font-size:1.4rem}
+  .clock{font-size:.9rem}
+  .controls{gap:12px}
+  .primary{min-width:150px}
+}
+@media (max-width:340px){ .clock{display:none} }
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-tomato" viewBox="0 0 24 24"><path d="M12 7.5c4.6 0 8 2.9 8 6.6S16.6 21 12 21s-8-3.2-8-6.9 3.4-6.6 8-6.6z" fill="currentColor"/><path d="M12 7.6c-1.5-2.1-3.8-2.8-5.8-2 1.5 1.9 3.7 2.6 5.8 2zM12 7.6c1.5-2.1 3.8-2.8 5.8-2-1.5 1.9-3.7 2.6-5.8 2z" fill="currentColor" style="fill-opacity:var(--duo)"/><rect x="11" y="2.8" width="2" height="4.6" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="2.4" rx="1.2" fill="currentColor" style="fill-opacity:var(--duo)"/><rect x="3" y="15.6" width="18" height="2.4" rx="1.2" fill="currentColor" style="fill-opacity:var(--duo)"/><circle cx="15" cy="7.2" r="3" fill="currentColor"/><circle cx="9" cy="16.8" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" style="fill-opacity:var(--duo)"/><path d="M8 9.2A5 5 0 1 1 7 12.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.3 6.4l.4 4.6 4.3-1.8z" fill="currentColor"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M4.5 6.5c0-1.1 1.2-1.8 2.2-1.2l8.4 5.4c.9.6.9 2 0 2.6l-8.4 5.4c-1 .6-2.2-.1-2.2-1.2z" fill="currentColor"/><rect x="16.5" y="5" width="3.5" height="14" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 6.4l11-2.2v3.3L9 9.7z" fill="currentColor" style="fill-opacity:var(--duo)"/><rect x="8.2" y="6.4" width="2.2" height="12" rx="1.1" fill="currentColor"/><rect x="18" y="4.2" width="2.2" height="12" rx="1.1" fill="currentColor"/><circle cx="6.8" cy="18.2" r="3" fill="currentColor"/><circle cx="16.6" cy="16" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3.5 9.5a1 1 0 0 1 1-1H7l4.4-3.6a1 1 0 0 1 1.6.8v12.6a1 1 0 0 1-1.6.8L7 15.5H4.5a1 1 0 0 1-1-1z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.8 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" style="stroke-opacity:var(--duo)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" style="fill-opacity:var(--duo)"/><path d="M7.6 10.2l4.4 4.4 4.4-4.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-checkbox" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="currentColor" style="fill-opacity:var(--duo)"/><path d="M7.6 12.2l3 3 5.8-6.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" style="fill-opacity:var(--duo)"/><path d="M12 7.2V12l3.2 2.1" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13.4 2.6L4.9 13.3c-.4.5 0 1.2.6 1.2h5.6l-1.3 6.4c-.1.7.8 1.1 1.2.5l8.1-10.6c.4-.5 0-1.2-.6-1.2h-5.5l1.6-6.4c.2-.7-.7-1.1-1.2-.6z" fill="currentColor"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2.8a9.2 9.2 0 1 0 0 18.4c1.2 0 1.9-.8 1.9-1.7 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.4 0-1 .8-1.7 1.8-1.7h1.8a4.9 4.9 0 0 0 4.9-4.9c0-3.9-4.1-7.3-9.2-7.3z" fill="currentColor" style="fill-opacity:var(--duo)"/><circle cx="7.6" cy="11.6" r="1.8" fill="currentColor"/><circle cx="10.2" cy="7.2" r="1.8" fill="currentColor"/><circle cx="15" cy="7.4" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v4.2l1.6 2.4a1 1 0 0 1-.8 1.6H5.2a1 1 0 0 1-.8-1.6L6 13.2V9a6 6 0 0 1 6-6z" fill="currentColor"/><path d="M9.4 18.6h5.2a2.6 2.6 0 0 1-5.2 0z" fill="currentColor" style="fill-opacity:var(--duo)"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="app">
+  <header class="top">
+    <div class="brand"><svg class="ic" aria-hidden="true"><use href="#i-tomato"/></svg><b>Tomatino</b></div>
+    <div class="top-right">
+      <span class="clock" id="clock"></span>
+      <button class="icon-btn" id="openSettings" data-i18n-aria="settings" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+    </div>
+  </header>
+
+  <div class="modes" role="tablist" id="modes">
+    <button role="tab" id="tab-pomodoro" data-mode="pomodoro" data-i18n="mode_pomodoro" type="button"></button>
+    <button role="tab" id="tab-short" data-mode="short" data-i18n="mode_short" type="button"></button>
+    <button role="tab" id="tab-long" data-mode="long" data-i18n="mode_long" type="button"></button>
+  </div>
+
+  <div class="dial" id="dial" aria-live="off">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <g class="ticks" id="ticks"></g>
+      <circle class="track" cx="50" cy="50" r="44"/>
+      <circle class="prog" id="prog" cx="50" cy="50" r="44"/>
+    </svg>
+    <div class="dial-in">
+      <div class="mascot" id="mascot" role="img"></div>
+      <div class="dial-label" id="dialLabel"></div>
+      <div class="time" id="time" role="timer">25:00</div>
+      <div class="dial-sub" id="dialSub"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="icon-btn side" id="resetBtn" data-i18n-aria="reset" type="button"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg></button>
+    <button class="primary" id="startBtn" type="button"></button>
+    <button class="icon-btn side" id="skipBtn" data-i18n-aria="skip" type="button"><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg></button>
+  </div>
+
+  <div class="cycle">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div id="cycleText"></div>
+    <div id="todayText"></div>
+  </div>
+
+  <section class="card" aria-labelledby="ambTitle">
+    <h2 id="ambTitle"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg><span data-i18n="sec_ambient"></span></h2>
+    <span class="select"><select id="ambientSel" data-i18n-aria="sec_ambient"></select><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+    <label class="vol"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" id="ambientVol" min="0" max="1" step="0.01" data-i18n-aria="volume"></label>
+    <p class="hint" id="ambHint"></p>
+  </section>
+
+  <section class="card road" aria-labelledby="roadTitle">
+    <h2 id="roadTitle"><svg class="ic" aria-hidden="true"><use href="#i-checkbox"/></svg><span data-i18n="roadmap"></span></h2>
+    <ul>
+      <li><div><strong data-i18n="road_tasks"></strong><p data-i18n="road_tasks_d"></p></div><span class="chip" data-i18n="soon"></span></li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p id="foot"></p>
+    <p class="contact"><span data-i18n="contact"></span>&nbsp;<a href="mailto:tomatino@betorpf.com.br">tomatino@betorpf.com.br</a></p>
+    <p><a class="home-link" href="/">← betorpf.com.br</a></p>
+  </footer>
+</div>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle" role="dialog" aria-modal="true">
+  <div class="drawer-head">
+    <button class="icon-btn" id="closeSettings" data-i18n-aria="close" type="button"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <h2 id="drawerTitle" data-i18n="settings"></h2>
+  </div>
+
+  <section class="card">
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n="sec_timers"></span></h3>
+    <div class="stepper"><span data-i18n="mode_pomodoro" id="lbl_durPomodoro"></span>
+      <span class="step"><button type="button" data-step="-1" data-for="durPomodoro">−</button><input type="number" id="durPomodoro" min="1" max="120" inputmode="numeric" aria-labelledby="lbl_durPomodoro"><button type="button" data-step="1" data-for="durPomodoro">+</button></span>
+    </div>
+    <div class="stepper"><span data-i18n="mode_short" id="lbl_durShort"></span>
+      <span class="step"><button type="button" data-step="-1" data-for="durShort">−</button><input type="number" id="durShort" min="1" max="60" inputmode="numeric" aria-labelledby="lbl_durShort"><button type="button" data-step="1" data-for="durShort">+</button></span>
+    </div>
+    <div class="stepper"><span data-i18n="mode_long" id="lbl_durLong"></span>
+      <span class="step"><button type="button" data-step="-1" data-for="durLong">−</button><input type="number" id="durLong" min="1" max="90" inputmode="numeric" aria-labelledby="lbl_durLong"><button type="button" data-step="1" data-for="durLong">+</button></span>
+    </div>
+    <div class="stepper"><span data-i18n="long_every" id="lbl_longInterval"></span>
+      <span class="step"><button type="button" data-step="-1" data-for="longInterval">−</button><input type="number" id="longInterval" min="2" max="12" inputmode="numeric" aria-labelledby="lbl_longInterval"><button type="button" data-step="1" data-for="longInterval">+</button></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span data-i18n="sec_auto"></span></h3>
+    <label class="check"><span data-i18n="auto_breaks"></span><input type="checkbox" role="switch" id="autoBreaks"></label>
+    <label class="check"><span data-i18n="auto_pomos"></span><input type="checkbox" role="switch" id="autoPomos"></label>
+  </section>
+
+  <section class="card">
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg><span data-i18n="sec_look"></span></h3>
+    <div class="field"><span data-i18n="theme"></span><div class="themes" id="themes"></div></div>
+    <label class="check"><span data-i18n="mascot_show"></span><input type="checkbox" role="switch" id="mascotOn"></label>
+    <label class="check"><span data-i18n="animations"></span><input type="checkbox" role="switch" id="animations"></label>
+    <div class="field"><span data-i18n="time_format"></span>
+      <div class="seg" id="fmtSeg"><button type="button" data-v="24">24 h</button><button type="button" data-v="12">12 h</button></div>
+    </div>
+    <div class="field"><span data-i18n="language"></span>
+      <div class="seg" id="langSeg"><button type="button" data-v="pt">Português (BR)</button><button type="button" data-v="en">English</button><button type="button" data-v="es">Español</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span data-i18n="sec_alarm"></span></h3>
+    <div class="row2">
+      <span class="select"><select id="alarmSel" data-i18n-aria="alarm_sound"></select><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+      <button class="ghost" id="testAlarm" type="button"><span data-i18n="test"></span></button>
+    </div>
+    <label class="vol"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" id="alarmVol" min="0" max="1" step="0.01" data-i18n-aria="volume"></label>
+    <label class="inline"><span data-i18n="repeat"></span><span class="select"><select id="alarmRepeat"></select><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></span><span data-i18n="times"></span></label>
+  </section>
+
+  <section class="card">
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg><span data-i18n="sec_ambient"></span></h3>
+    <label class="check"><span data-i18n="only_focus"></span><input type="checkbox" role="switch" id="onlyFocus"></label>
+  </section>
+</aside>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+const I18N = {
+  pt: {
+    mode_pomodoro:"Pomodoro", mode_short:"Pausa curta", mode_long:"Pausa longa",
+    start:"Iniciar", pause:"Pausar", resume:"Continuar", reset:"Reiniciar", skip:"Pular",
+    lbl_pomodoro:"Hora de focar", lbl_short:"Respire um pouco", lbl_long:"Pausa longa",
+    ends_at:"Termina às {t}", paused:"Pausado", duration:"{m} min",
+    cycle_pomo:"Pomodoro {n} de {k} até a pausa longa", cycle_short:"Pausa curta · {n} de {k} concluídos", cycle_long:"Ciclo completo, aproveite a pausa",
+    today:"Hoje: {n} pomodoro(s)",
+    settings:"Configurações", close:"Fechar", volume:"Volume",
+    sec_timers:"Tempos (minutos)", long_every:"Pausa longa a cada (pomodoros)",
+    sec_auto:"Automação", auto_breaks:"Iniciar pausas automaticamente", auto_pomos:"Iniciar pomodoros automaticamente",
+    sec_look:"Aparência", theme:"Tema", time_format:"Formato de hora", language:"Idioma",
+    sec_alarm:"Alarme", alarm_sound:"Som do alarme", test:"Testar", repeat:"Repetir", times:"vez(es)",
+    a_bell:"Sino de mesa", a_kitchen:"Timer de cozinha", a_digital:"Bip digital", a_marimba:"Marimba", a_chime:"Carrilhão suave", a_none:"Sem som",
+    sec_ambient:"Som de fundo", only_focus:"Tocar só durante os pomodoros",
+    s_off:"Desligado", s_rain:"Chuva", s_waves:"Ondas do mar", s_brown:"Ruído marrom (grave)", s_white:"Ruído branco", s_pad:"Pad ambiente (acordes calmos)",
+    amb_hint_focus:"Toca enquanto o pomodoro está rodando e para nas pausas.", amb_hint_all:"Toca sempre que o timer está rodando.", amb_hint_off:"Escolha um som para tocar enquanto você foca.",
+    roadmap:"Próximas implementações", road_tasks:"Lista de tarefas", road_tasks_d:"Anotar o que fazer em cada pomodoro, estimar quantos pomodoros e marcar como feito.", soon:"Em breve", contact:"Contato:",
+    foot:"Atalhos: {k1} inicia ou pausa · {k2} reinicia · {k3} pula",
+    toast_pomo:"Pomodoro concluído! Hora da pausa.", toast_break:"Pausa encerrada. Bora focar.",
+    th_classic:"Clássico", th_forest:"Floresta", th_ocean:"Oceano", th_dusk:"Crepúsculo", th_graphite:"Grafite",
+    title_focus:"Foco", title_break:"Pausa",
+    mascot_show:"Mostrar o Tomatino", animations:"Animações", dec:"Diminuir: {x}", inc:"Aumentar: {x}",
+    m_focus:"Tomatino concentrado", m_short:"Tomatino na pausa curta", m_long:"Tomatino cochilando", m_paused:"Tomatino esperando", m_done:"Tomatino comemorando"
+  },
+  en: {
+    mode_pomodoro:"Pomodoro", mode_short:"Short break", mode_long:"Long break",
+    start:"Start", pause:"Pause", resume:"Resume", reset:"Reset", skip:"Skip",
+    lbl_pomodoro:"Time to focus", lbl_short:"Take a breath", lbl_long:"Long break",
+    ends_at:"Ends at {t}", paused:"Paused", duration:"{m} min",
+    cycle_pomo:"Pomodoro {n} of {k} before the long break", cycle_short:"Short break · {n} of {k} done", cycle_long:"Cycle complete, enjoy the break",
+    today:"Today: {n} pomodoro(s)",
+    settings:"Settings", close:"Close", volume:"Volume",
+    sec_timers:"Timers (minutes)", long_every:"Long break every (pomodoros)",
+    sec_auto:"Automation", auto_breaks:"Auto-start breaks", auto_pomos:"Auto-start pomodoros",
+    sec_look:"Appearance", theme:"Theme", time_format:"Time format", language:"Language",
+    sec_alarm:"Alarm", alarm_sound:"Alarm sound", test:"Test", repeat:"Repeat", times:"time(s)",
+    a_bell:"Desk bell", a_kitchen:"Kitchen timer", a_digital:"Digital beep", a_marimba:"Marimba", a_chime:"Soft chime", a_none:"No sound",
+    sec_ambient:"Background sound", only_focus:"Play only during pomodoros",
+    s_off:"Off", s_rain:"Rain", s_waves:"Ocean waves", s_brown:"Brown noise (deep)", s_white:"White noise", s_pad:"Ambient pad (calm chords)",
+    amb_hint_focus:"Plays while a pomodoro is running and stops during breaks.", amb_hint_all:"Plays whenever the timer is running.", amb_hint_off:"Pick a sound to play while you focus.",
+    roadmap:"Coming next", road_tasks:"Task list", road_tasks_d:"Write down what to do in each pomodoro, estimate how many it takes and tick it off.", soon:"Soon", contact:"Contact:",
+    foot:"Shortcuts: {k1} start or pause · {k2} reset · {k3} skip",
+    toast_pomo:"Pomodoro done! Break time.", toast_break:"Break over. Back to focus.",
+    th_classic:"Classic", th_forest:"Forest", th_ocean:"Ocean", th_dusk:"Dusk", th_graphite:"Graphite",
+    title_focus:"Focus", title_break:"Break",
+    mascot_show:"Show Tomatino", animations:"Animations", dec:"Decrease: {x}", inc:"Increase: {x}",
+    m_focus:"Tomatino focusing", m_short:"Tomatino on a short break", m_long:"Tomatino napping", m_paused:"Tomatino waiting", m_done:"Tomatino celebrating"
+  },
+  es: {
+    mode_pomodoro:"Pomodoro", mode_short:"Pausa corta", mode_long:"Pausa larga",
+    start:"Iniciar", pause:"Pausar", resume:"Continuar", reset:"Reiniciar", skip:"Saltar",
+    lbl_pomodoro:"Hora de concentrarse", lbl_short:"Respira un poco", lbl_long:"Pausa larga",
+    ends_at:"Termina a las {t}", paused:"En pausa", duration:"{m} min",
+    cycle_pomo:"Pomodoro {n} de {k} antes de la pausa larga", cycle_short:"Pausa corta · {n} de {k} hechos", cycle_long:"Ciclo completo, disfruta la pausa",
+    today:"Hoy: {n} pomodoro(s)",
+    settings:"Configuración", close:"Cerrar", volume:"Volumen",
+    sec_timers:"Tiempos (minutos)", long_every:"Pausa larga cada (pomodoros)",
+    sec_auto:"Automatización", auto_breaks:"Iniciar pausas automáticamente", auto_pomos:"Iniciar pomodoros automáticamente",
+    sec_look:"Apariencia", theme:"Tema", time_format:"Formato de hora", language:"Idioma",
+    sec_alarm:"Alarma", alarm_sound:"Sonido de alarma", test:"Probar", repeat:"Repetir", times:"vez/veces",
+    a_bell:"Campana de mesa", a_kitchen:"Temporizador de cocina", a_digital:"Pitido digital", a_marimba:"Marimba", a_chime:"Carillón suave", a_none:"Sin sonido",
+    sec_ambient:"Sonido de fondo", only_focus:"Sonar solo durante los pomodoros",
+    s_off:"Apagado", s_rain:"Lluvia", s_waves:"Olas del mar", s_brown:"Ruido marrón (grave)", s_white:"Ruido blanco", s_pad:"Pad ambiental (acordes tranquilos)",
+    amb_hint_focus:"Suena mientras corre el pomodoro y se detiene en las pausas.", amb_hint_all:"Suena siempre que el temporizador está corriendo.", amb_hint_off:"Elige un sonido para acompañar tu concentración.",
+    roadmap:"Próximas funciones", road_tasks:"Lista de tareas", road_tasks_d:"Anotar qué hacer en cada pomodoro, estimar cuántos lleva y marcarlo como hecho.", soon:"Pronto", contact:"Contacto:",
+    foot:"Atajos: {k1} inicia o pausa · {k2} reinicia · {k3} salta",
+    toast_pomo:"¡Pomodoro terminado! Hora de la pausa.", toast_break:"Pausa terminada. A concentrarse.",
+    th_classic:"Clásico", th_forest:"Bosque", th_ocean:"Océano", th_dusk:"Crepúsculo", th_graphite:"Grafito",
+    title_focus:"Foco", title_break:"Pausa",
+    mascot_show:"Mostrar el Tomatino", animations:"Animaciones", dec:"Disminuir: {x}", inc:"Aumentar: {x}",
+    m_focus:"Tomatino concentrado", m_short:"Tomatino en la pausa corta", m_long:"Tomatino durmiendo", m_paused:"Tomatino esperando", m_done:"Tomatino celebrando"
+  }
+};
+const LOCALE = {pt:"pt-BR", en:"en-US", es:"es-ES"};
+
+const THEMES = {
+  classic:  {pomodoro:[4,74],   short:[168,52], long:[212,58]},
+  forest:   {pomodoro:[145,42], short:[38,72],  long:[195,48]},
+  ocean:    {pomodoro:[204,68], short:[178,55], long:[244,46]},
+  dusk:     {pomodoro:[343,60], short:[24,78],  long:[268,42]},
+  graphite: {pomodoro:[220,14], short:[190,12], long:[260,12]}
+};
+const ALARMS = ["bell","kitchen","digital","marimba","chime","none"];
+const AMBIENTS = ["off","rain","waves","brown","white","pad"];
+
+const DEFAULTS = {
+  lang: (navigator.language||"pt").slice(0,2) === "es" ? "es" : (navigator.language||"pt").slice(0,2) === "en" ? "en" : "pt",
+  dur:{pomodoro:25, short:5, long:15}, longInterval:4,
+  autoBreaks:false, autoPomos:false,
+  theme:"classic", hour12:false,
+  alarm:"bell", alarmVol:0.7, alarmRepeat:2,
+  ambient:"off", ambientVol:0.5, onlyFocus:true,
+  mascot:true, animations:true
+};
+// Chave anterior ao nome Tomatino, mantida para não perder os ajustes de quem já usa.
+const KEY = "pomodoro-rpf-v1";
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return structuredClone(DEFAULTS);
+    const s = JSON.parse(raw);
+    return {...structuredClone(DEFAULTS), ...s, dur:{...DEFAULTS.dur, ...(s.dur||{})}};
+  }catch(e){ return structuredClone(DEFAULTS); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const todayKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+function loadToday(){ try{ const d = JSON.parse(localStorage.getItem(KEY+"-today")||"{}"); return d.date===todayKey() ? d.n : 0; }catch(e){ return 0; } }
+function saveToday(n){ try{ localStorage.setItem(KEY+"-today", JSON.stringify({date:todayKey(), n})); }catch(e){} }
+
+const S = load();
+if(!AMBIENTS.includes(S.ambient)) S.ambient = "off";
+const st = { mode:"pomodoro", running:false, endAt:0, remaining:S.dur.pomodoro*60000, total:S.dur.pomodoro*60000, completed:0, today:loadToday(), started:false };
+
+const $ = id => document.getElementById(id);
+const t = (k, v={}) => (I18N[S.lang][k] ?? I18N.pt[k] ?? k).replace(/\{(\w+)\}/g, (_,x)=> v[x] ?? "");
+
+/* ---------- Áudio ---------- */
+let ctx, alarmBus, ambBus, noiseBufs = {}, amb = null, ambType = null, previewTimer = null;
+function ensureAudio(){
+  if(!ctx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    ctx = new AC();
+    alarmBus = ctx.createGain(); alarmBus.connect(ctx.destination);
+    ambBus = ctx.createGain(); ambBus.connect(ctx.destination);
+  }
+  if(ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function tone(f, type, at, dur, peak, attack=0.005, dest=alarmBus){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at+attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, at+dur);
+  o.connect(g); g.connect(dest); o.start(at); o.stop(at+dur+0.05);
+}
+const PATTERNS = {
+  bell(at){ [[1,.5],[2.76,.18],[5.4,.08]].forEach(([m,p])=>tone(880*m,"sine",at,2.2,p)); return 1.7; },
+  kitchen(at){ for(let i=0;i<14;i++){ tone(2050,"triangle",at+i*.075,.06,.28,.002); tone(2600,"sine",at+i*.075,.05,.12,.002);} return 1.5; },
+  digital(at){ for(let i=0;i<3;i++) tone(1046,"square",at+i*.16,.1,.12,.003); for(let i=0;i<3;i++) tone(1046,"square",at+.6+i*.16,.1,.12,.003); return 1.4; },
+  marimba(at){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>{ tone(f,"sine",at+i*.14,.6,.45,.003); tone(f*4,"sine",at+i*.14,.12,.08,.002);} ); return 1.2; },
+  chime(at){ [659.25,830.61,987.77,1318.5].forEach((f,i)=>tone(f,"sine",at+i*.32,2.6,.3,.02)); return 2.4; },
+  none(){ return 0; }
+};
+function playAlarm(name=S.alarm, reps=S.alarmRepeat){
+  if(!ensureAudio() || name==="none") return;
+  alarmBus.gain.value = S.alarmVol;
+  let at = ctx.currentTime + .05;
+  for(let i=0;i<reps;i++) at += PATTERNS[name](at) + .25;
+}
+function noiseBuf(kind){
+  if(noiseBufs[kind]) return noiseBufs[kind];
+  const len = ctx.sampleRate*6, b = ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){
+    const d = b.getChannelData(c);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
+    for(let i=0;i<len;i++){
+      const w = Math.random()*2-1;
+      if(kind==="white") d[i]=w*.5;
+      else if(kind==="pink"){ b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898; d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11; b6=w*.115926; }
+      else { last=(last+.02*w)/1.02; d[i]=last*3.5; }
+    }
+    // suaviza a emenda do loop
+    const fade = 2000; for(let i=0;i<fade;i++){ const k=i/fade; d[len-fade+i] = d[len-fade+i]*(1-k) + d[i]*k; }
+  }
+  return noiseBufs[kind]=b;
+}
+function src(kind){ const s = ctx.createBufferSource(); s.buffer = noiseBuf(kind); s.loop = true; s.start(); return s; }
+function filt(type,f,q=.7){ const x = ctx.createBiquadFilter(); x.type=type; x.frequency.value=f; x.Q.value=q; return x; }
+function lfo(rate, depth, param){ const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value=rate; g.gain.value=depth; o.connect(g); g.connect(param); o.start(); return o; }
+
+function buildAmbient(type){
+  const out = ctx.createGain(); out.gain.value = 0.0001; out.connect(ambBus);
+  const stops = [];
+  const chain = (...n) => { for(let i=0;i<n.length-1;i++) n[i].connect(n[i+1]); return n[n.length-1]; };
+  if(type==="white"){ const s=src("white"); const g=ctx.createGain(); g.gain.value=.35; chain(s,filt("lowpass",9000),g,out); stops.push(s); }
+  if(type==="brown"){ const s=src("brown"); const g=ctx.createGain(); g.gain.value=1; chain(s,g,out); stops.push(s); }
+  if(type==="rain"){
+    const s1=src("white"), g1=ctx.createGain(); g1.gain.value=.35; chain(s1,filt("highpass",600),filt("lowpass",7000),g1,out);
+    const s2=src("pink"), g2=ctx.createGain(); g2.gain.value=.5; chain(s2,filt("lowpass",1400),g2,out);
+    stops.push(s1,s2, lfo(.13,.08,g1.gain));
+  }
+  if(type==="waves"){
+    const s=src("brown"), f=filt("lowpass",650), g=ctx.createGain(); g.gain.value=.65;
+    chain(s,f,g,out);
+    const s2=src("pink"), f2=filt("bandpass",900,.6), g2=ctx.createGain(); g2.gain.value=.12; chain(s2,f2,g2,out);
+    stops.push(s,s2, lfo(.075,.45,g.gain), lfo(.075,.1,g2.gain), lfo(.075,300,f.frequency));
+  }
+  if(type==="pad"){
+    const f = filt("lowpass",850,.9), g = ctx.createGain(); g.gain.value=.22; chain(f,g,out);
+    stops.push(lfo(.04,350,f.frequency));
+    [110,164.81,220,277.18,329.63,440].forEach((fr,i)=>{
+      [-4,4].forEach(det=>{
+        const o=ctx.createOscillator(), og=ctx.createGain();
+        o.type = i%2 ? "triangle" : "sine"; o.frequency.value=fr; o.detune.value=det; og.gain.value=.07;
+        o.connect(og); og.connect(f); o.start(); stops.push(o);
+        stops.push(lfo(.03+i*.011,.03,og.gain));
+      });
+    });
+  }
+  out.gain.setTargetAtTime(1, ctx.currentTime, .6);
+  return { stop(){ out.gain.setTargetAtTime(0.0001, ctx.currentTime, .3); setTimeout(()=>{ stops.forEach(s=>{try{s.stop()}catch(e){}}); out.disconnect(); }, 1500); } };
+}
+function ambientWanted(){
+  if(S.ambient==="off") return false;
+  if(previewTimer) return true;
+  return st.running && (!S.onlyFocus || st.mode==="pomodoro");
+}
+function syncAmbient(){
+  const want = ambientWanted();
+  const type = want ? S.ambient : null;
+  if(type !== ambType){
+    if(amb){ amb.stop(); amb=null; }
+    ambType = type;
+    if(type && ensureAudio()){ amb = buildAmbient(type); }
+  }
+  if(ambBus) ambBus.gain.setTargetAtTime(S.ambientVol*S.ambientVol, ctx.currentTime, .1);
+}
+function preview(){
+  if(st.running){ syncAmbient(); return; }
+  clearTimeout(previewTimer); previewTimer = null; syncAmbient();
+  if(S.ambient==="off") return;
+  previewTimer = setTimeout(()=>{ previewTimer=null; syncAmbient(); }, 5000);
+  syncAmbient();
+}
+
+/* ---------- Timer ---------- */
+let wakeLock = null;
+async function lockScreen(){ try{ if("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){} }
+function unlockScreen(){ try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock=null; }
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && st.running) lockScreen(); });
+
+const durMs = m => S.dur[m]*60000;
+function applyColors(){
+  const [h,s] = THEMES[S.theme][st.mode];
+  document.documentElement.style.setProperty("--h", h);
+  document.documentElement.style.setProperty("--s", s+"%");
+  document.querySelector('meta[name="theme-color"]').content = darkQuery.matches ? `hsl(${h}, 20%, 9%)` : `hsl(${h}, ${s*.5}%, 95%)`;
+}
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+darkQuery.addEventListener("change", ()=>applyColors());
+function setMode(m, autostart=false){
+  st.mode=m; st.running=false; st.started=false; st.total=durMs(m); st.remaining=st.total;
+  applyColors(); render(); syncAmbient();
+  if(autostart) start(); else unlockScreen();
+}
+function start(){
+  ensureAudio();
+  clearTimeout(previewTimer); previewTimer=null;
+  st.endAt = Date.now()+st.remaining; st.running=true; st.started=true;
+  lockScreen(); render(); syncAmbient();
+}
+function pause(){
+  st.remaining = Math.max(0, st.endAt-Date.now()); st.running=false;
+  unlockScreen(); render(); syncAmbient();
+}
+function reset(){ setMode(st.mode); }
+function nextAfterPomodoro(){ return st.completed % S.longInterval === 0 ? "long" : "short"; }
+function skip(){
+  if(st.mode==="pomodoro") setMode((st.completed+1) % S.longInterval === 0 ? "long" : "short");
+  else { if(st.mode==="long") st.completed = 0; setMode("pomodoro"); }
+}
+function complete(){
+  st.running=false; st.remaining=0;
+  playAlarm();
+  if(st.mode==="pomodoro"){
+    st.completed++; st.today++; saveToday(st.today);
+    celebrate();
+    toast(t("toast_pomo"));
+    setMode(nextAfterPomodoro(), S.autoBreaks);
+  } else {
+    if(st.mode==="long") st.completed = 0;
+    toast(t("toast_break"));
+    setMode("pomodoro", S.autoPomos);
+  }
+}
+setInterval(()=>{
+  if(st.running){
+    st.remaining = st.endAt-Date.now();
+    if(st.remaining<=0){ complete(); return; }
+    renderTime();
+  }
+  renderClock();
+}, 250);
+
+/* ---------- Mascote ---------- */
+// Desenhos de Especificações/design/mascote do app.
+const M_BODY = '<ellipse cx="54" cy="61" rx="26" ry="23" fill="#C23A2B"/><ellipse cx="43.5" cy="52" rx="5" ry="3.2" fill="#fff" fill-opacity=".28" transform="rotate(-25 43.5 52)"/><path d="M54 31.5l3.2 5.8 6.8-1-4.8 5 3 6.2-8.2-3.6-8.2 3.6 3-6.2-4.8-5 6.8 1z" fill="#2F8F4E"/><rect x="52.6" y="25.5" width="2.8" height="7" rx="1.4" fill="#2F8F4E"/><ellipse cx="40.5" cy="66" rx="3.4" ry="2.2" fill="#FFB3A6" fill-opacity=".55"/><ellipse cx="67.5" cy="66" rx="3.4" ry="2.2" fill="#FFB3A6" fill-opacity=".55"/>';
+const M_LINE = 'fill="none" stroke="#3A1A14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+const M_ZZ = 'M73 34.4h4.6v1.5L75 38.5h2.6V40H73v-1.5l2.6-2.6H73z';
+const MASCOTS = {
+  focus: `<g class="m-breathe">${M_BODY}<g class="m-blink"><circle cx="46" cy="60" r="2.7" fill="#3A1A14"/><circle cx="62" cy="60" r="2.7" fill="#3A1A14"/></g><path d="M42.5 55.8l5.4.5M65.5 55.8l-5.4.5" ${M_LINE} style="stroke-width:2.2"/><path d="M50.5 68.2h7" ${M_LINE}/></g>`,
+  short: `<g class="m-sway">${M_BODY}<path d="M42.6 61q3.4-4.2 6.8 0M58.6 61q3.4-4.2 6.8 0" ${M_LINE}/><path d="M47.5 65.5h13q-1.2 7.5-6.5 7.5t-6.5-7.5z" fill="#3A1A14"/><ellipse cx="54" cy="70.6" rx="3" ry="1.5" fill="#FF8A7A"/></g>`,
+  long: `<g class="m-breathe-slow">${M_BODY}<path d="M42.6 59.5q3.4 3.6 6.8 0M58.6 59.5q3.4 3.6 6.8 0" ${M_LINE}/><circle cx="54" cy="68.4" r="2" fill="#3A1A14"/></g><path class="m-zz" d="${M_ZZ}" fill="currentColor"/><g transform="translate(19 -5) scale(.82)"><path class="m-zz m-d2" d="${M_ZZ}" fill="currentColor"/></g>`,
+  paused: `${M_BODY}<g class="m-blink"><circle cx="47" cy="58.4" r="2.7" fill="#3A1A14"/><circle cx="63" cy="58.4" r="2.7" fill="#3A1A14"/></g><path d="M50.5 68q3.5 1.6 7 0" ${M_LINE}/>`,
+  done: `<g class="m-bounce">${M_BODY}<path d="M42.6 61q3.4-4.2 6.8 0M58.6 61q3.4-4.2 6.8 0" ${M_LINE}/><path d="M46.5 65h15q-1.5 9-7.5 9t-7.5-9z" fill="#3A1A14"/><ellipse cx="54" cy="71.2" rx="3.4" ry="1.7" fill="#FF8A7A"/></g><circle class="m-pop" cx="27" cy="42" r="2.6" fill="#F2B53A"/><rect class="m-pop m-d2" x="79" y="38" width="5" height="5" rx="1" fill="#2F8F4E"/><circle class="m-pop m-d3" cx="84" cy="68" r="2.4" fill="#F0A99F"/><rect class="m-pop m-d2" x="22" y="66" width="5" height="5" rx="1" fill="#F0A99F"/><circle class="m-pop m-d3" cx="34" cy="25" r="2" fill="#2F8F4E"/><circle class="m-pop" cx="76" cy="23" r="2.2" fill="#F2B53A"/>`
+};
+let shownMascot = null, celebrating = null;
+function celebrate(){
+  clearTimeout(celebrating);
+  celebrating = setTimeout(()=>{ celebrating=null; renderMascot(); }, 1500);
+}
+function renderMascot(){
+  const el = $("mascot");
+  $("dial").classList.toggle("has-mascot", S.mascot);
+  el.hidden = !S.mascot;
+  $("dialLabel").classList.toggle("sr", S.mascot);
+  el.classList.toggle("still", !S.animations);
+  const expr = celebrating ? "done" : (st.started && !st.running) ? "paused" : st.mode==="pomodoro" ? "focus" : st.mode;
+  el.setAttribute("aria-label", t("m_"+expr));
+  // Só redesenha quando a expressão muda, para não reiniciar a animação.
+  if(expr !== shownMascot){
+    shownMascot = expr;
+    el.innerHTML = `<svg viewBox="14 16 80 80" aria-hidden="true">${MASCOTS[expr]}</svg>`;
+  }
+}
+
+/* ---------- Render ---------- */
+const C = 2*Math.PI*44;
+$("prog").style.strokeDasharray = C;
+(function ticks(){
+  const g=$("ticks"); let h="";
+  for(let i=0;i<60;i++){ const a=i/60*2*Math.PI, r1=i%5?48.2:47.2, r2=49.4;
+    h+=`<line x1="${50+r1*Math.cos(a)}" y1="${50+r1*Math.sin(a)}" x2="${50+r2*Math.cos(a)}" y2="${50+r2*Math.sin(a)}"/>`; }
+  g.innerHTML=h;
+})();
+const fmtTime = d => new Intl.DateTimeFormat(LOCALE[S.lang], {hour:"2-digit", minute:"2-digit", hour12:S.hour12}).format(d);
+function mmss(ms){ const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function renderTime(){
+  const txt = mmss(st.remaining);
+  $("time").textContent = txt;
+  $("prog").style.strokeDashoffset = C*(1 - Math.max(0,st.remaining)/st.total);
+  document.title = (st.running||st.started) ? `${txt} · ${t(st.mode==="pomodoro"?"title_focus":"title_break")}` : "Tomatino";
+}
+function renderClock(){ $("clock").textContent = fmtTime(new Date()); }
+function render(){
+  document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-selected", b.dataset.mode===st.mode));
+  $("dialLabel").textContent = t("lbl_"+st.mode);
+  $("startBtn").textContent = st.running ? t("pause") : st.started ? t("resume") : t("start");
+  $("dialSub").textContent = st.running ? t("ends_at",{t:fmtTime(new Date(st.endAt))}) : st.started ? t("paused") : t("duration",{m:S.dur[st.mode]});
+  const k=S.longInterval, inSet = st.completed % k, full = st.mode==="long" && st.completed>0 && inSet===0;
+  $("dots").innerHTML = Array.from({length:k},(_,i)=>`<span class="${(full||i<inSet)?"on":""}"></span>`).join("");
+  $("cycleText").textContent =
+    st.mode==="pomodoro" ? t("cycle_pomo",{n:inSet+1,k}) : st.mode==="short" ? t("cycle_short",{n:inSet,k}) : t("cycle_long");
+  $("todayText").textContent = t("today",{n:st.today});
+  renderTime(); renderClock(); renderAmbHint(); renderMascot();
+}
+function renderAmbHint(){
+  $("ambHint").textContent = S.ambient==="off" ? t("amb_hint_off") : t(S.onlyFocus?"amb_hint_focus":"amb_hint_all");
+}
+function fillSelect(el, items, prefix, val){
+  el.innerHTML = items.map(v=>`<option value="${v}">${t(prefix+v)}</option>`).join(""); el.value = val;
+}
+function applyI18n(){
+  document.documentElement.lang = LOCALE[S.lang];
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+  fillSelect($("ambientSel"), AMBIENTS, "s_", S.ambient);
+  fillSelect($("alarmSel"), ALARMS, "a_", S.alarm);
+  $("alarmRepeat").innerHTML = [1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join(""); $("alarmRepeat").value=S.alarmRepeat;
+  $("foot").innerHTML = t("foot",{k1:"<kbd>Espaço</kbd>".replace("Espaço", S.lang==="en"?"Space":S.lang==="es"?"Espacio":"Espaço"), k2:"<kbd>R</kbd>", k3:"<kbd>S</kbd>"});
+  document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.title = el.classList.contains("icon-btn") ? t(el.dataset.i18nAria) : "");
+  document.querySelectorAll("[data-step]").forEach(b=>b.setAttribute("aria-label", t(b.dataset.step<0?"dec":"inc", {x:$("lbl_"+b.dataset.for).textContent})));
+  renderThemes(); renderSegs(); render();
+}
+function renderThemes(){
+  $("themes").innerHTML = Object.entries(THEMES).map(([k,v])=>{
+    const sw = ["pomodoro","short","long"].map(m=>`<i style="background:hsl(${v[m][0]} ${v[m][1]}% 52%)"></i>`).join("");
+    return `<button type="button" class="theme" data-theme-key="${k}" aria-pressed="${S.theme===k}"><span class="sw">${sw}</span>${t("th_"+k)}</button>`;
+  }).join("");
+}
+function renderSegs(){
+  document.querySelectorAll("#fmtSeg button").forEach(b=>b.setAttribute("aria-pressed", (b.dataset.v==="12")===S.hour12));
+  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===S.lang));
+}
+let toastT;
+function toast(msg){ const el=$("toast"); el.textContent=msg; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true, 3500); }
+
+/* ---------- Eventos ---------- */
+$("startBtn").onclick = ()=> st.running ? pause() : start();
+$("resetBtn").onclick = reset;
+$("skipBtn").onclick = skip;
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.addEventListener("keydown", e=>{
+  if(!$("drawer").hidden){ if(e.key==="Escape") closeDrawer(); return; }
+  if(e.target.closest("input,select,textarea")) return;
+  if(e.code==="Space"){ e.preventDefault(); st.running?pause():start(); }
+  else if(e.key==="r"||e.key==="R") reset();
+  else if(e.key==="s"||e.key==="S") skip();
+});
+
+let lastFocus;
+function openDrawer(){ lastFocus=document.activeElement; $("drawer").hidden=false; $("backdrop").hidden=false; $("closeSettings").focus(); }
+function closeDrawer(){ $("drawer").hidden=true; $("backdrop").hidden=true; lastFocus && lastFocus.focus(); }
+$("openSettings").onclick=openDrawer; $("closeSettings").onclick=closeDrawer; $("backdrop").onclick=closeDrawer;
+
+function bindNum(id, get, set, min, max){
+  const el=$(id); el.value=get();
+  el.addEventListener("change", ()=>{
+    let v=Math.round(Number(el.value)); if(!isFinite(v)) v=get();
+    v=Math.min(max,Math.max(min,v)); el.value=v; set(v); save();
+    if(!st.started) setMode(st.mode); else render();
+  });
+}
+bindNum("durPomodoro", ()=>S.dur.pomodoro, v=>S.dur.pomodoro=v, 1, 120);
+bindNum("durShort", ()=>S.dur.short, v=>S.dur.short=v, 1, 60);
+bindNum("durLong", ()=>S.dur.long, v=>S.dur.long=v, 1, 90);
+bindNum("longInterval", ()=>S.longInterval, v=>S.longInterval=v, 2, 12);
+[["autoBreaks","autoBreaks"],["autoPomos","autoPomos"],["onlyFocus","onlyFocus"],["mascotOn","mascot"],["animations","animations"]].forEach(([id,k])=>{
+  $(id).checked=S[k]; $(id).onchange=()=>{ S[k]=$(id).checked; save(); renderAmbHint(); renderMascot(); syncAmbient(); };
+});
+document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{
+  const el=$(b.dataset.for);
+  el.value = Number(el.value) + Number(b.dataset.step);
+  el.dispatchEvent(new Event("change"));
+});
+$("themes").onclick = e=>{ const b=e.target.closest("[data-theme-key]"); if(!b) return; S.theme=b.dataset.themeKey; save(); applyColors(); renderThemes(); };
+$("fmtSeg").onclick = e=>{ const b=e.target.closest("button"); if(!b) return; S.hour12=b.dataset.v==="12"; save(); renderSegs(); render(); };
+$("langSeg").onclick = e=>{ const b=e.target.closest("button"); if(!b) return; S.lang=b.dataset.v; save(); applyI18n(); };
+$("alarmSel").onchange = ()=>{ S.alarm=$("alarmSel").value; save(); playAlarm(S.alarm,1); };
+$("testAlarm").onclick = ()=>playAlarm(S.alarm,1);
+const fillRange = el => el.style.setProperty("--fill", el.value*100+"%");
+$("alarmVol").value=S.alarmVol; fillRange($("alarmVol")); $("alarmVol").oninput=()=>{ S.alarmVol=Number($("alarmVol").value); fillRange($("alarmVol")); save(); };
+$("alarmVol").onchange=()=>playAlarm(S.alarm,1);
+$("alarmRepeat").onchange=()=>{ S.alarmRepeat=Number($("alarmRepeat").value); save(); };
+$("ambientSel").onchange = ()=>{ S.ambient=$("ambientSel").value; save(); renderAmbHint(); preview(); };
+$("ambientVol").value=S.ambientVol; fillRange($("ambientVol")); $("ambientVol").oninput=()=>{ S.ambientVol=Number($("ambientVol").value); fillRange($("ambientVol")); save(); syncAmbient(); };
+
+applyColors();
+applyI18n();
+})();
+</script>
+</body>
+</html>
