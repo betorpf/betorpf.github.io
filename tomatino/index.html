@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tomatino</title>
-<meta name="description" content="Tomatino, o timer Pomodoro simples e sem anúncios: tempos configuráveis, temas, alarmes, som de fundo e três idiomas.">
+<meta name="description" content="Tomatino, o timer Pomodoro simples e sem anúncios: tarefas, tempos configuráveis, temas, alarmes, som de fundo e três idiomas.">
 <meta name="theme-color" content="#F7EEEE">
 <!-- O script inline é liberado por hash na CSP. Ao alterar o <script>, recalcule com: python scripts/csp-hash.py tomatino/index.html -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'sha256-hbU4q4JzYrmn88h/625tL8dy+DOz5EzT0NEG82BlVxk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'sha256-/jImN/0pxHDrgKKFzDeuBRnhPKmGuPR0WjIADoz9Q0Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://betorpf.com.br/tomatino/">
 <meta property="og:title" content="Tomatino">
-<meta property="og:description" content="Tomatino, o timer Pomodoro simples e sem anúncios: tempos configuráveis, temas, alarmes, som de fundo e três idiomas.">
+<meta property="og:description" content="Tomatino, o timer Pomodoro simples e sem anúncios: tarefas, tempos configuráveis, temas, alarmes, som de fundo e três idiomas.">
 <meta property="og:image" content="https://betorpf.com.br/tomatino/og.png">
 <link rel="canonical" href="https://betorpf.com.br/tomatino/">
 <meta name="twitter:card" content="summary_large_image">
@@ -191,12 +191,40 @@ input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:va
 input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--accent)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--accent)}
 
-.chip{flex:none;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:999px;border:1px solid var(--accent);color:var(--accent)}
-.road ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.road li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-.road li div{min-width:0}
-.road strong{display:block;font-weight:600}
-.road p{margin:0;font-size:.88rem;color:var(--muted)}
+/* Tarefas, como no cartão do app */
+.count{margin-left:auto;font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;letter-spacing:0}
+.t-add{display:flex;gap:10px;align-items:center}
+.t-add input{flex:1;min-width:0;min-height:48px;padding:10px 16px;border-radius:var(--radius);border:1px solid var(--muted);background:var(--surface)}
+.t-add input::placeholder{color:var(--muted)}
+.add-btn{background:var(--accent)}
+.add-btn:hover{background:var(--accent)}
+.add-btn .ic{color:var(--accent-ink)}
+.tlist{list-style:none;margin:0 -8px;padding:0;display:flex;flex-direction:column;gap:2px}
+.tlist:empty{display:none}
+.task{padding:0 4px 0 8px;border-radius:8px}
+.task.current{background:var(--bg);box-shadow:inset 4px 0 0 var(--accent)}
+.t-row{display:flex;align-items:center;gap:6px;min-height:48px}
+.t-row input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;margin:0 6px 0 2px;border:2px solid var(--muted);border-radius:4px;display:grid;place-items:center;cursor:pointer}
+.t-row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+.t-row input[type=checkbox]:checked::after{content:"";width:5px;height:10px;margin-top:-2px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.t-main{flex:1;min-width:0;padding:4px 0}
+.t-text{display:block;width:100%;border:0;background:none;padding:4px 0;text-align:left;cursor:text;overflow-wrap:anywhere;line-height:1.35}
+.t-row input[type=text]{flex:1;width:100%;min-width:0;padding:8px 10px;border-radius:8px;border:2px solid var(--accent);background:var(--surface)}
+.task.done>.t-row .t-text,.sub.done .t-text{text-decoration:line-through;color:var(--muted)}
+.t-meta{display:flex;gap:14px;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.t-meta>span{display:flex;align-items:center;gap:4px}
+.t-meta .ic{width:15px;height:15px}
+.mini{flex:none;width:36px;height:40px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.mini .ic{width:20px;height:20px;color:var(--muted)}
+.mini:hover .ic,.mini[aria-pressed="true"] .ic{color:var(--accent)}
+.mini[aria-pressed="true"]{background:var(--track)}
+.subs{list-style:none;margin:0 0 6px 11px;padding:0 0 0 17px;border-left:1px solid var(--line)}
+.sub .t-row{min-height:40px}
+.done-box{border-top:1px solid var(--line);padding-top:10px}
+.done-box summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--muted);min-height:32px}
+.done-box[open] summary{margin-bottom:6px}
+.done-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.focus-task{margin-top:8px;color:var(--accent);font-weight:600;font-size:.95rem;max-width:100%;overflow-wrap:anywhere}
 
 .foot{text-align:center;font-size:.82rem;color:var(--muted);margin-top:auto;display:flex;flex-direction:column;gap:6px}
 .foot p{margin:0}
@@ -259,7 +287,9 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
   bottom:calc(18px + env(safe-area-inset-bottom, 0px));
   background:var(--fg);color:var(--bg);padding:14px 18px;border-radius:var(--radius);font-weight:500;font-size:.92rem;
   box-shadow:0 8px 24px var(--shadow);width:max-content;max-width:calc(100% - 32px);text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:14px;
 }
+.toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:2px 4px;min-height:32px}
 
 @media (max-width:420px){
   .brand b{font-size:1.4rem}
@@ -287,6 +317,10 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
   <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13.4 2.6L4.9 13.3c-.4.5 0 1.2.6 1.2h5.6l-1.3 6.4c-.1.7.8 1.1 1.2.5l8.1-10.6c.4-.5 0-1.2-.6-1.2h-5.5l1.6-6.4c.2-.7-.7-1.1-1.2-.6z" fill="currentColor"/></symbol>
   <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2.8a9.2 9.2 0 1 0 0 18.4c1.2 0 1.9-.8 1.9-1.7 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.4 0-1 .8-1.7 1.8-1.7h1.8a4.9 4.9 0 0 0 4.9-4.9c0-3.9-4.1-7.3-9.2-7.3z" fill="currentColor" style="fill-opacity:var(--duo)"/><circle cx="7.6" cy="11.6" r="1.8" fill="currentColor"/><circle cx="10.2" cy="7.2" r="1.8" fill="currentColor"/><circle cx="15" cy="7.4" r="1.8" fill="currentColor"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v4.2l1.6 2.4a1 1 0 0 1-.8 1.6H5.2a1 1 0 0 1-.8-1.6L6 13.2V9a6 6 0 0 1 6-6z" fill="currentColor"/><path d="M9.4 18.6h5.2a2.6 2.6 0 0 1-5.2 0z" fill="currentColor" style="fill-opacity:var(--duo)"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" style="fill-opacity:var(--duo)"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="i-subtask" viewBox="0 0 24 24"><rect x="3" y="3.5" width="10" height="6.5" rx="2" fill="currentColor" style="fill-opacity:var(--duo)"/><rect x="11" y="14" width="10" height="6.5" rx="2" fill="currentColor"/><path d="M6.5 10v5.2a2 2 0 0 0 2 2H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" style="fill-opacity:var(--duo)"/><path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" style="fill-opacity:var(--duo)"/><rect x="10.8" y="6.5" width="2.4" height="11" rx="1.2" fill="currentColor"/><rect x="6.5" y="10.8" width="11" height="2.4" rx="1.2" fill="currentColor"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <div class="app">
@@ -328,6 +362,7 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
     <div class="dots" id="dots" aria-hidden="true"></div>
     <div id="cycleText"></div>
     <div id="todayText"></div>
+    <div class="focus-task" id="focusTask" hidden></div>
   </div>
 
   <section class="card" aria-labelledby="ambTitle">
@@ -337,11 +372,19 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
     <p class="hint" id="ambHint"></p>
   </section>
 
-  <section class="card road" aria-labelledby="roadTitle">
-    <h2 id="roadTitle"><svg class="ic" aria-hidden="true"><use href="#i-checkbox"/></svg><span data-i18n="roadmap"></span></h2>
-    <ul>
-      <li><div><strong data-i18n="road_tasks"></strong><p data-i18n="road_tasks_d"></p></div><span class="chip" data-i18n="soon"></span></li>
-    </ul>
+  <section class="card" id="tasksCard" aria-labelledby="tasksTitle">
+    <h2 id="tasksTitle"><svg class="ic" aria-hidden="true"><use href="#i-checkbox"/></svg><span data-i18n="sec_tasks"></span><span class="count" id="taskCount"></span></h2>
+    <form class="t-add" id="taskForm" autocomplete="off">
+      <input type="text" id="taskInput" maxlength="200" data-i18n-ph="task_ph" data-i18n-aria="task_ph">
+      <button class="icon-btn add-btn" type="submit" data-i18n-aria="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </form>
+    <ul class="tlist" id="taskList"></ul>
+    <p class="hint" id="taskEmpty" data-i18n="tasks_empty"></p>
+    <details class="done-box" id="doneBox" hidden>
+      <summary id="doneSum"></summary>
+      <ul class="tlist" id="doneList"></ul>
+      <div class="done-foot"><p class="hint" id="doneHint"></p><button type="button" class="ghost" data-act="clear-done" data-i18n="clear_done"></button></div>
+    </details>
   </section>
 
   <footer class="foot">
@@ -378,6 +421,17 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
     <h3><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span data-i18n="sec_auto"></span></h3>
     <label class="check"><span data-i18n="auto_breaks"></span><input type="checkbox" role="switch" id="autoBreaks"></label>
     <label class="check"><span data-i18n="auto_pomos"></span><input type="checkbox" role="switch" id="autoPomos"></label>
+  </section>
+
+  <section class="card">
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-checkbox"/></svg><span data-i18n="sec_tasks"></span></h3>
+    <div class="field"><span data-i18n="on_complete"></span>
+      <div class="seg" id="doneSeg"><button type="button" data-v="delete" data-i18n="done_delete"></button><button type="button" data-v="keep" data-i18n="done_keep"></button></div>
+    </div>
+    <div class="field" id="keepField"><span data-i18n="keep_for"></span>
+      <div class="seg" id="keepSeg"><button type="button" data-v="time" data-i18n="keep_time"></button><button type="button" data-v="forever" data-i18n="keep_forever"></button></div>
+      <div class="inline" id="keepTimeRow"><span class="step"><input type="number" id="keepN" min="1" max="999" inputmode="numeric" data-i18n-aria="keep_for"></span><span class="select"><select id="keepUnit" data-i18n-aria="keep_for"></select><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></span><span data-i18n="after_done"></span></div>
+    </div>
   </section>
 
   <section class="card">
@@ -430,7 +484,12 @@ const I18N = {
     sec_ambient:"Som de fundo", only_focus:"Tocar só durante os pomodoros",
     s_off:"Desligado", s_rain:"Chuva", s_waves:"Ondas do mar", s_brown:"Ruído marrom (grave)", s_white:"Ruído branco", s_pad:"Pad ambiente (acordes calmos)",
     amb_hint_focus:"Toca enquanto o pomodoro está rodando e para nas pausas.", amb_hint_all:"Toca sempre que o timer está rodando.", amb_hint_off:"Escolha um som para tocar enquanto você foca.",
-    roadmap:"Próximas implementações", road_tasks:"Lista de tarefas", road_tasks_d:"Anotar o que fazer em cada pomodoro, estimar quantos pomodoros e marcar como feito.", soon:"Em breve", contact:"Contato:",
+    sec_tasks:"Tarefas", task_ph:"O que você vai fazer?", add:"Adicionar", add_sub:"Adicionar subitem", sub_ph:"Novo subitem", focus_on:"Focar nesta tarefa", delete:"Apagar", done_aria:"Concluir: {x}",
+    tasks_empty:"Nenhuma tarefa ainda. Anote o que vai fazer neste pomodoro.", pomos_n:"{n} pomodoro(s)", focusing:"Focando em: {x}",
+    done_title:"Concluídas ({n})", clear_done:"Limpar concluídas", done_hint_time:"Saem da lista {n} {u} depois de concluídas.", done_hint_forever:"Ficam aqui até você limpar.", done_hint_delete:"Novas tarefas concluídas são apagadas na hora.",
+    task_removed:"Tarefa apagada.", task_done_removed:"Tarefa concluída e apagada.", done_cleared:"{n} tarefa(s) concluída(s) apagada(s).", undo:"Desfazer",
+    on_complete:"Ao concluir uma tarefa", done_delete:"Apagar na hora", done_keep:"Mover para concluídas", keep_for:"Manter concluídas", keep_time:"Por um tempo", keep_forever:"Para sempre", u_h:"hora(s)", u_d:"dia(s)", after_done:"após concluir",
+    contact:"Contato:",
     foot:"Atalhos: {k1} inicia ou pausa · {k2} reinicia · {k3} pula",
     toast_pomo:"Pomodoro concluído! Hora da pausa.", toast_break:"Pausa encerrada. Bora focar.",
     th_classic:"Clássico", th_forest:"Floresta", th_ocean:"Oceano", th_dusk:"Crepúsculo", th_graphite:"Grafite",
@@ -454,7 +513,12 @@ const I18N = {
     sec_ambient:"Background sound", only_focus:"Play only during pomodoros",
     s_off:"Off", s_rain:"Rain", s_waves:"Ocean waves", s_brown:"Brown noise (deep)", s_white:"White noise", s_pad:"Ambient pad (calm chords)",
     amb_hint_focus:"Plays while a pomodoro is running and stops during breaks.", amb_hint_all:"Plays whenever the timer is running.", amb_hint_off:"Pick a sound to play while you focus.",
-    roadmap:"Coming next", road_tasks:"Task list", road_tasks_d:"Write down what to do in each pomodoro, estimate how many it takes and tick it off.", soon:"Soon", contact:"Contact:",
+    sec_tasks:"Tasks", task_ph:"What will you work on?", add:"Add", add_sub:"Add subtask", sub_ph:"New subtask", focus_on:"Focus on this task", delete:"Delete", done_aria:"Complete: {x}",
+    tasks_empty:"No tasks yet. Write down what you'll do this pomodoro.", pomos_n:"{n} pomodoro(s)", focusing:"Focusing on: {x}",
+    done_title:"Completed ({n})", clear_done:"Clear completed", done_hint_time:"Removed {n} {u} after completion.", done_hint_forever:"They stay here until you clear them.", done_hint_delete:"New completed tasks are deleted right away.",
+    task_removed:"Task deleted.", task_done_removed:"Task completed and deleted.", done_cleared:"{n} completed task(s) deleted.", undo:"Undo",
+    on_complete:"When a task is completed", done_delete:"Delete right away", done_keep:"Move to completed", keep_for:"Keep completed", keep_time:"For a while", keep_forever:"Forever", u_h:"hour(s)", u_d:"day(s)", after_done:"after completion",
+    contact:"Contact:",
     foot:"Shortcuts: {k1} start or pause · {k2} reset · {k3} skip",
     toast_pomo:"Pomodoro done! Break time.", toast_break:"Break over. Back to focus.",
     th_classic:"Classic", th_forest:"Forest", th_ocean:"Ocean", th_dusk:"Dusk", th_graphite:"Graphite",
@@ -478,7 +542,12 @@ const I18N = {
     sec_ambient:"Sonido de fondo", only_focus:"Sonar solo durante los pomodoros",
     s_off:"Apagado", s_rain:"Lluvia", s_waves:"Olas del mar", s_brown:"Ruido marrón (grave)", s_white:"Ruido blanco", s_pad:"Pad ambiental (acordes tranquilos)",
     amb_hint_focus:"Suena mientras corre el pomodoro y se detiene en las pausas.", amb_hint_all:"Suena siempre que el temporizador está corriendo.", amb_hint_off:"Elige un sonido para acompañar tu concentración.",
-    roadmap:"Próximas funciones", road_tasks:"Lista de tareas", road_tasks_d:"Anotar qué hacer en cada pomodoro, estimar cuántos lleva y marcarlo como hecho.", soon:"Pronto", contact:"Contacto:",
+    sec_tasks:"Tareas", task_ph:"¿Qué vas a hacer?", add:"Añadir", add_sub:"Añadir subtarea", sub_ph:"Nueva subtarea", focus_on:"Enfocarse en esta tarea", delete:"Borrar", done_aria:"Completar: {x}",
+    tasks_empty:"Aún no hay tareas. Anota qué harás en este pomodoro.", pomos_n:"{n} pomodoro(s)", focusing:"Enfocado en: {x}",
+    done_title:"Completadas ({n})", clear_done:"Borrar completadas", done_hint_time:"Salen de la lista {n} {u} después de completarse.", done_hint_forever:"Se quedan aquí hasta que las borres.", done_hint_delete:"Las nuevas tareas completadas se borran al instante.",
+    task_removed:"Tarea borrada.", task_done_removed:"Tarea completada y borrada.", done_cleared:"{n} tarea(s) completada(s) borrada(s).", undo:"Deshacer",
+    on_complete:"Al completar una tarea", done_delete:"Borrar al instante", done_keep:"Mover a completadas", keep_for:"Guardar completadas", keep_time:"Por un tiempo", keep_forever:"Para siempre", u_h:"hora(s)", u_d:"día(s)", after_done:"después de completar",
+    contact:"Contacto:",
     foot:"Atajos: {k1} inicia o pausa · {k2} reinicia · {k3} salta",
     toast_pomo:"¡Pomodoro terminado! Hora de la pausa.", toast_break:"Pausa terminada. A concentrarse.",
     th_classic:"Clásico", th_forest:"Bosque", th_ocean:"Océano", th_dusk:"Crepúsculo", th_graphite:"Grafito",
@@ -506,7 +575,8 @@ const DEFAULTS = {
   theme:"classic", hour12:false,
   alarm:"bell", alarmVol:0.7, alarmRepeat:2,
   ambient:"off", ambientVol:0.5, onlyFocus:true,
-  mascot:true, animations:true
+  mascot:true, animations:true,
+  taskDone:"keep", keepMode:"time", keepN:7, keepUnit:"d"
 };
 // Chave anterior ao nome Tomatino, mantida para não perder os ajustes de quem já usa.
 const KEY = "pomodoro-rpf-v1";
@@ -525,6 +595,10 @@ function saveToday(n){ try{ localStorage.setItem(KEY+"-today", JSON.stringify({d
 
 const S = load();
 if(!AMBIENTS.includes(S.ambient)) S.ambient = "off";
+if(!["delete","keep"].includes(S.taskDone)) S.taskDone = DEFAULTS.taskDone;
+if(!["time","forever"].includes(S.keepMode)) S.keepMode = DEFAULTS.keepMode;
+if(!["h","d"].includes(S.keepUnit)) S.keepUnit = DEFAULTS.keepUnit;
+if(!(S.keepN >= 1 && S.keepN <= 999)) S.keepN = DEFAULTS.keepN;
 const st = { mode:"pomodoro", running:false, endAt:0, remaining:S.dur.pomodoro*60000, total:S.dur.pomodoro*60000, completed:0, today:loadToday(), started:false };
 
 const $ = id => document.getElementById(id);
@@ -681,7 +755,9 @@ function complete(){
   st.running=false; st.remaining=0;
   playAlarm();
   if(st.mode==="pomodoro"){
-    st.completed++; st.today++; saveToday(st.today);
+    st.completed++; st.today = loadToday()+1; saveToday(st.today);
+    const cur = T.current && findTask(T.current);
+    if(cur){ cur.pomos = (cur.pomos||0)+1; saveTasks(); renderTasks(); }
     celebrate();
     toast(t("toast_pomo"));
     setMode(nextAfterPomodoro(), S.autoBreaks);
@@ -698,6 +774,7 @@ setInterval(()=>{
     renderTime();
   }
   renderClock();
+  if(Date.now()-lastPurge > 30000) purgeDone();
 }, 250);
 
 /* ---------- Mascote ---------- */
@@ -730,6 +807,128 @@ function renderMascot(){
     shownMascot = expr;
     el.innerHTML = `<svg viewBox="14 16 80 80" aria-hidden="true">${MASCOTS[expr]}</svg>`;
   }
+}
+
+/* ---------- Tarefas ---------- */
+// Tudo fica no localStorage. Concluir uma tarefa conclui seus subitens; a regra de "apagar na hora" ou "manter por um tempo / para sempre" vale para a tarefa inteira.
+const TKEY = KEY+"-tasks";
+const UNIT_MS = {h:3600000, d:86400000};
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function loadTasks(){
+  try{
+    const d = JSON.parse(localStorage.getItem(TKEY)||"{}");
+    const list = Array.isArray(d.list) ? d.list.filter(x=>x && x.id && typeof x.text==="string") : [];
+    list.forEach(x=>{ if(!Array.isArray(x.subs)) x.subs=[]; });
+    return {list, current: list.some(x=>x.id===d.current && !x.done) ? d.current : null};
+  }catch(e){ return {list:[], current:null}; }
+}
+const T = loadTasks();
+function saveTasks(){ try{ localStorage.setItem(TKEY, JSON.stringify(T)); }catch(e){} }
+const findTask = id => T.list.find(x=>x.id===id);
+let editing = null, addingSub = null, rendering = false, lastPurge = 0;
+
+function purgeDone(){
+  lastPurge = Date.now();
+  if(S.taskDone!=="keep" || S.keepMode!=="time") return;
+  const cutoff = Date.now() - S.keepN*UNIT_MS[S.keepUnit];
+  const n = T.list.length;
+  T.list = T.list.filter(x => !(x.done && x.doneAt < cutoff));
+  if(T.list.length !== n){ saveTasks(); renderTasks(); }
+}
+function removeWithUndo(ids, msgKey, before={}){
+  if(!ids.length) return;
+  const snap = T.list.map((x,i)=>({x:before[x.id] ?? x, i})).filter(o=>ids.includes(o.x.id));
+  const prevCurrent = T.current;
+  T.list = T.list.filter(x=>!ids.includes(x.id));
+  if(ids.includes(T.current)) T.current = null;
+  saveTasks(); renderTasks();
+  toast(t(msgKey,{n:ids.length}), {label:t("undo"), fn(){
+    snap.forEach(o=>T.list.splice(Math.min(o.i, T.list.length), 0, o.x));
+    T.current = prevCurrent; saveTasks(); renderTasks();
+  }});
+}
+function setTaskDone(id, done){
+  const x = findTask(id); if(!x) return;
+  if(done){
+    const before = structuredClone(x);
+    x.done = true; x.doneAt = Date.now(); x.subs.forEach(s=>s.done=true);
+    if(S.taskDone==="delete"){ removeWithUndo([id], "task_done_removed", {[id]:before}); return; }
+    if(T.current===id) T.current = null;
+  } else { x.done = false; x.doneAt = null; }
+  saveTasks(); renderTasks();
+}
+function addSub(id, text){
+  const x = findTask(id); if(!x) return;
+  x.subs.push({id:uid(), text, done:false}); saveTasks();
+}
+function commitEdit(el, rerender=true){
+  if(!editing) return;
+  const v = el.value.trim(), x = findTask(el.dataset.id);
+  if(x && v){
+    if(el.dataset.sub){ const s = x.subs.find(s=>s.id===el.dataset.sub); if(s) s.text = v; }
+    else x.text = v;
+    saveTasks();
+  }
+  editing = null;
+  if(rerender) renderTasks();
+}
+
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+function textCell(text, id, sub){
+  const d = `data-id="${esc(id)}"${sub ? ` data-sub="${esc(sub)}"` : ""}`;
+  const on = editing && editing.id===id && editing.sub===(sub||null);
+  return on ? `<input class="t-edit" type="text" maxlength="200" value="${esc(text)}" ${d} aria-label="${esc(text)}">`
+            : `<button type="button" class="t-text" data-act="edit" ${d}>${esc(text)}</button>`;
+}
+function taskHTML(x){
+  const id = esc(x.id), cur = T.current===x.id;
+  const subsDone = x.subs.filter(s=>s.done).length;
+  const meta = [
+    x.subs.length ? `<span>${ic("subtask")}${subsDone}/${x.subs.length}</span>` : "",
+    x.pomos ? `<span title="${esc(t("pomos_n",{n:x.pomos}))}">${ic("tomato")}${x.pomos}</span>` : ""
+  ].join("");
+  const subs = x.subs.map(s=>`<li class="sub${s.done?" done":""}"><div class="t-row">
+    <input type="checkbox" data-act="sub-check" data-id="${id}" data-sub="${esc(s.id)}"${s.done?" checked":""} aria-label="${esc(t("done_aria",{x:s.text}))}">
+    <div class="t-main">${textCell(s.text, x.id, s.id)}</div>
+    <button type="button" class="mini" data-act="sub-del" data-id="${id}" data-sub="${esc(s.id)}" aria-label="${esc(t("delete"))}">${ic("close")}</button>
+  </div></li>`).join("");
+  const adding = addingSub===x.id ? `<li class="sub"><div class="t-row"><input class="t-new-sub" type="text" maxlength="200" data-id="${id}" placeholder="${esc(t("sub_ph"))}" aria-label="${esc(t("sub_ph"))}"></div></li>` : "";
+  return `<li class="task${x.done?" done":""}${cur?" current":""}" data-id="${id}"><div class="t-row">
+    <input type="checkbox" data-act="check" data-id="${id}"${x.done?" checked":""} aria-label="${esc(t("done_aria",{x:x.text}))}">
+    <div class="t-main">${textCell(x.text, x.id, null)}${meta ? `<div class="t-meta">${meta}</div>` : ""}</div>
+    ${x.done ? "" : `<button type="button" class="mini" data-act="focus" data-id="${id}" aria-pressed="${cur}" aria-label="${esc(t("focus_on"))}" title="${esc(t("focus_on"))}">${ic("target")}</button>
+    <button type="button" class="mini" data-act="add-sub" data-id="${id}" aria-label="${esc(t("add_sub"))}" title="${esc(t("add_sub"))}">${ic("subtask")}</button>`}
+    <button type="button" class="mini" data-act="del" data-id="${id}" aria-label="${esc(t("delete"))}" title="${esc(t("delete"))}">${ic("close")}</button>
+  </div>${subs||adding ? `<ul class="subs">${subs}${adding}</ul>` : ""}</li>`;
+}
+function renderTasks(){
+  rendering = true;
+  try{
+    const active = T.list.filter(x=>!x.done);
+    const done = T.list.filter(x=>x.done).sort((a,b)=>b.doneAt-a.doneAt);
+    $("taskCount").textContent = active.length || "";
+    $("taskList").innerHTML = active.map(taskHTML).join("");
+    $("taskEmpty").hidden = active.length > 0;
+    $("doneBox").hidden = done.length === 0;
+    $("doneSum").textContent = t("done_title",{n:done.length});
+    $("doneList").innerHTML = done.map(taskHTML).join("");
+    $("doneHint").textContent = S.taskDone==="delete" ? t("done_hint_delete")
+      : S.keepMode==="forever" ? t("done_hint_forever") : t("done_hint_time",{n:S.keepN, u:t("u_"+S.keepUnit)});
+    const cur = T.current && findTask(T.current);
+    $("focusTask").hidden = !cur;
+    $("focusTask").textContent = cur ? t("focusing",{x:cur.text}) : "";
+    const inp = document.querySelector("#tasksCard .t-edit, #tasksCard .t-new-sub");
+    if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  } finally { rendering = false; }
+}
+function renderTaskSettings(){
+  document.querySelectorAll("#doneSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===S.taskDone));
+  document.querySelectorAll("#keepSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===S.keepMode));
+  $("keepField").hidden = S.taskDone !== "keep";
+  $("keepTimeRow").hidden = S.keepMode !== "time";
+  $("keepN").value = S.keepN;
+  $("keepUnit").value = S.keepUnit;
 }
 
 /* ---------- Render ---------- */
@@ -777,6 +976,9 @@ function applyI18n(){
   $("alarmRepeat").innerHTML = [1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join(""); $("alarmRepeat").value=S.alarmRepeat;
   $("foot").innerHTML = t("foot",{k1:"<kbd>Espaço</kbd>".replace("Espaço", S.lang==="en"?"Space":S.lang==="es"?"Espacio":"Espaço"), k2:"<kbd>R</kbd>", k3:"<kbd>S</kbd>"});
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.title = el.classList.contains("icon-btn") ? t(el.dataset.i18nAria) : "");
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.setAttribute("placeholder", t(el.dataset.i18nPh)));
+  fillSelect($("keepUnit"), ["h","d"], "u_", S.keepUnit);
+  renderTaskSettings(); renderTasks();
   document.querySelectorAll("[data-step]").forEach(b=>b.setAttribute("aria-label", t(b.dataset.step<0?"dec":"inc", {x:$("lbl_"+b.dataset.for).textContent})));
   renderThemes(); renderSegs(); render();
 }
@@ -791,7 +993,16 @@ function renderSegs(){
   document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===S.lang));
 }
 let toastT;
-function toast(msg){ const el=$("toast"); el.textContent=msg; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true, 3500); }
+function toast(msg, action){
+  const el=$("toast"); el.textContent="";
+  const span=document.createElement("span"); span.textContent=msg; el.append(span);
+  if(action){
+    const b=document.createElement("button"); b.type="button"; b.textContent=action.label;
+    b.onclick=()=>{ el.hidden=true; clearTimeout(toastT); action.fn(); };
+    el.append(b);
+  }
+  el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true, action ? 6000 : 3500);
+}
 
 /* ---------- Eventos ---------- */
 $("startBtn").onclick = ()=> st.running ? pause() : start();
@@ -800,7 +1011,7 @@ $("skipBtn").onclick = skip;
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 document.addEventListener("keydown", e=>{
   if(!$("drawer").hidden){ if(e.key==="Escape") closeDrawer(); return; }
-  if(e.target.closest("input,select,textarea")) return;
+  if(e.target.closest("input,select,textarea,summary")) return;
   if(e.code==="Space"){ e.preventDefault(); st.running?pause():start(); }
   else if(e.key==="r"||e.key==="R") reset();
   else if(e.key==="s"||e.key==="S") skip();
@@ -843,8 +1054,66 @@ $("alarmRepeat").onchange=()=>{ S.alarmRepeat=Number($("alarmRepeat").value); sa
 $("ambientSel").onchange = ()=>{ S.ambient=$("ambientSel").value; save(); renderAmbHint(); preview(); };
 $("ambientVol").value=S.ambientVol; fillRange($("ambientVol")); $("ambientVol").oninput=()=>{ S.ambientVol=Number($("ambientVol").value); fillRange($("ambientVol")); save(); syncAmbient(); };
 
+/* Tarefas: eventos */
+$("taskForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const v = $("taskInput").value.trim(); if(!v) return;
+  T.list.push({id:uid(), text:v, done:false, doneAt:null, pomos:0, subs:[], created:Date.now()});
+  $("taskInput").value = ""; saveTasks(); renderTasks();
+});
+$("tasksCard").addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const id = b.dataset.id, sub = b.dataset.sub || null, x = id && findTask(id);
+  switch(b.dataset.act){
+    case "check": setTaskDone(id, b.checked); break;
+    case "sub-check": { const s = x && x.subs.find(s=>s.id===sub); if(s){ s.done = b.checked; saveTasks(); renderTasks(); } break; }
+    case "edit": editing = {id, sub}; addingSub = null; renderTasks(); break;
+    case "focus": T.current = T.current===id ? null : id; saveTasks(); renderTasks(); break;
+    case "add-sub": addingSub = addingSub===id ? null : id; editing = null; renderTasks(); break;
+    case "del": removeWithUndo([id], "task_removed"); break;
+    case "sub-del": if(x){ x.subs = x.subs.filter(s=>s.id!==sub); saveTasks(); renderTasks(); } break;
+    case "clear-done": removeWithUndo(T.list.filter(x=>x.done).map(x=>x.id), "done_cleared"); break;
+  }
+});
+$("tasksCard").addEventListener("keydown", e=>{
+  const el = e.target;
+  if(el.classList.contains("t-edit")){
+    if(e.key==="Enter"){ e.preventDefault(); commitEdit(el); }
+    else if(e.key==="Escape"){ editing = null; renderTasks(); }
+  } else if(el.classList.contains("t-new-sub")){
+    if(e.key==="Enter"){
+      e.preventDefault();
+      const v = el.value.trim(); el.value = "";
+      if(v) addSub(el.dataset.id, v); else addingSub = null;
+      renderTasks();
+    } else if(e.key==="Escape"){ addingSub = null; renderTasks(); }
+  }
+});
+// Ao sair do campo, salva. Se o foco foi para outro botão do cartão, o clique dele redesenha a lista (senão o clique se perderia).
+$("tasksCard").addEventListener("focusout", e=>{
+  if(rendering) return;
+  const el = e.target, rt = e.relatedTarget;
+  const toCard = !!(rt && rt.dataset && rt.dataset.act && $("tasksCard").contains(rt));
+  if(el.classList.contains("t-edit")) commitEdit(el, !toCard);
+  else if(el.classList.contains("t-new-sub")){
+    const v = el.value.trim(); el.value = "";
+    if(v) addSub(el.dataset.id, v);
+    // Clicar de novo no "+ subitem" da mesma tarefa deve fechar o campo, então deixa o clique decidir.
+    if(!(toCard && rt.dataset.act==="add-sub" && rt.dataset.id===el.dataset.id)) addingSub = null;
+    if(!toCard) renderTasks();
+  }
+});
+$("doneSeg").onclick = e=>{ const b=e.target.closest("button"); if(!b) return; S.taskDone=b.dataset.v; save(); renderTaskSettings(); renderTasks(); };
+$("keepSeg").onclick = e=>{ const b=e.target.closest("button"); if(!b) return; S.keepMode=b.dataset.v; save(); renderTaskSettings(); renderTasks(); purgeDone(); };
+$("keepN").addEventListener("change", ()=>{
+  let v = Math.round(Number($("keepN").value)); if(!isFinite(v)) v = S.keepN;
+  S.keepN = Math.min(999, Math.max(1, v)); $("keepN").value = S.keepN; save(); renderTasks(); purgeDone();
+});
+$("keepUnit").onchange = ()=>{ S.keepUnit = $("keepUnit").value; save(); renderTasks(); purgeDone(); };
+
 applyColors();
 applyI18n();
+purgeDone();
 })();
 </script>
 </body>
