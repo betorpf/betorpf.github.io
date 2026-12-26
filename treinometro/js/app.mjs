@@ -75,7 +75,7 @@ function renderDashboard() {
   const trained = dates.has(todayKey);
   $('#today-button').classList.toggle('is-done', trained);
   $('#today-button-text').textContent = trained ? 'Treino registrado' : 'Treinei hoje';
-  $('.today-arrow').textContent = trained ? '×' : '↗';
+  $('.today-check use').setAttribute('href', trained ? '#i-checked' : '#i-check');
   $('#today-button').setAttribute('aria-label', trained ? 'Treino de hoje registrado. Toque para remover.' : 'Registrar treino de hoje');
   $('#today-hint').textContent = trained ? 'Registrado hoje. Toque novamente para remover.' : 'Um toque para registrar. O descanso também faz parte.';
 }
@@ -301,7 +301,7 @@ $('#export-button').addEventListener('click', () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `academia-backup-${localDateKey()}.json`;
+  link.download = `treinometro-backup-${localDateKey()}.json`;
   document.body.append(link);
   link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
